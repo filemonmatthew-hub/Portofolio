@@ -48,3 +48,43 @@ create policy "Admin can delete projects"
   on public.projects for delete
   to authenticated
   using ((auth.jwt() ->> 'email') = 'filemonmatthew@gmail.com');
+
+-- Table access for the Data API (new Supabase projects do not grant this automatically).
+grant usage on schema public to anon, authenticated;
+grant select on public.projects to anon, authenticated;
+grant insert, update, delete on public.projects to authenticated;
+
+-- Cover image storage: public bucket, only the admin can upload or delete.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'project-images',
+  'project-images',
+  true,
+  5242880,
+  array['image/png', 'image/jpeg', 'image/webp', 'image/gif']
+)
+on conflict (id) do update
+  set public = excluded.public,
+      file_size_limit = excluded.file_size_limit,
+      allowed_mime_types = excluded.allowed_mime_types;
+
+create policy "Admin can list project images"
+  on storage.objects for select
+  to authenticated
+  using (bucket_id = 'project-images' and (auth.jwt() ->> 'email') = 'filemonmatthew@gmail.com');
+
+create policy "Admin can upload project images"
+  on storage.objects for insert
+  to authenticated
+  with check (bucket_id = 'project-images' and (auth.jwt() ->> 'email') = 'filemonmatthew@gmail.com');
+
+create policy "Admin can update project images"
+  on storage.objects for update
+  to authenticated
+  using (bucket_id = 'project-images' and (auth.jwt() ->> 'email') = 'filemonmatthew@gmail.com')
+  with check (bucket_id = 'project-images' and (auth.jwt() ->> 'email') = 'filemonmatthew@gmail.com');
+
+create policy "Admin can delete project images"
+  on storage.objects for delete
+  to authenticated
+  using (bucket_id = 'project-images' and (auth.jwt() ->> 'email') = 'filemonmatthew@gmail.com');

@@ -1,4 +1,5 @@
 import { saveProject } from "@/app/admin/actions";
+import ImageUpload from "./ImageUpload";
 import type { Project } from "@/lib/types";
 
 function Field({
@@ -66,10 +67,9 @@ export default function ProjectForm({ project }: { project?: Project }) {
         </Field>
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-3">
-        <Field label="Cover image URL">
-          <input name="image_url" type="url" defaultValue={project?.image_url ?? ""} className="input" />
-        </Field>
+      <ImageUpload defaultValue={project?.image_url} />
+
+      <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Live demo URL">
           <input name="demo_url" type="url" defaultValue={project?.demo_url ?? ""} className="input" />
         </Field>
