@@ -10,6 +10,7 @@ const GAMES: Record<string, string> = {
   "warung-madura": "Warung Madura 24 Jam",
   "awas-ketipu": "Awas Ketipu!",
   "penjaga-kos": "Penjaga Kos Berhantu",
+  "bengkel-kenangan": "Bengkel Kenangan",
 };
 const ERRORS: Record<string, string> = {
   name_taken: "Nama itu sudah dipakai. Coba yang lain.",

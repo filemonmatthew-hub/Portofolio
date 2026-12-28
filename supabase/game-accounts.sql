@@ -35,6 +35,7 @@ language sql immutable set search_path = '' as $$
     when 'warung-madura' then p_score between 1000 and 100000000
     when 'awas-ketipu' then p_score between 1 and 10000000
     when 'penjaga-kos' then p_score between 5 and 14400
+    when 'bengkel-kenangan' then p_score between 1 and 200000
     else false end, false)
 $$;
 

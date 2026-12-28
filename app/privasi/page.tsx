@@ -15,7 +15,7 @@ export default function PrivasiPage() {
       <h1 className="text-3xl font-bold">Privasi papan peringkat</h1>
       <p className={P}>
         Halaman ini berlaku untuk login Google di Last Sorter, Kang Parkir Legend, Warung Madura 24 Jam,
-        Awas Ketipu! dan Penjaga Kos Berhantu. Semua game bisa dimainkan tanpa login. Berlaku mulai 28
+        Awas Ketipu!, Penjaga Kos Berhantu dan Bengkel Kenangan. Semua game bisa dimainkan tanpa login. Berlaku mulai 28
         Desember 2026.
       </p>
 
