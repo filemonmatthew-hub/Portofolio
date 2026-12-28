@@ -7,7 +7,8 @@
   --color-muted: #8b90a3;
   --color-accent: #8b5cf6;
   --color-accent2: #22d3ee;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-dmsans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
@@ -60,6 +61,53 @@ body {
 }
 .card-glow:hover::before {
   opacity: 1;
+}
+
+.word-swap {
+  position: relative;
+  display: block;
+  line-height: 1.1;
+}
+.word-swap .sizer {
+  visibility: hidden;
+  display: block;
+}
+.word-swap .w {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  transform: translateY(0.4em);
+  animation: swap 8s ease-in-out infinite;
+}
+.word-swap .w:nth-of-type(2) { animation-delay: 0s; }
+.word-swap .w:nth-of-type(3) { animation-delay: 2s; }
+.word-swap .w:nth-of-type(4) { animation-delay: 4s; }
+.word-swap .w:nth-of-type(5) { animation-delay: 6s; }
+@keyframes swap {
+  0% { opacity: 0; transform: translateY(0.4em); }
+  4%, 22% { opacity: 1; transform: translateY(0); }
+  26%, 100% { opacity: 0; transform: translateY(-0.4em); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .word-swap .w { animation: none; }
+  .word-swap .w:nth-of-type(2) { opacity: 1; transform: none; }
+}
+.marquee {
+  display: flex;
+  width: max-content;
+  gap: 3rem;
+  animation: slide 30s linear infinite;
+}
+@keyframes slide {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.bar {
+  animation: grow 1.4s ease-out both;
+}
+@keyframes grow {
+  from { width: 0; }
 }
 
 .caret::after {

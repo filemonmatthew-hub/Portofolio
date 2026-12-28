@@ -6,7 +6,28 @@ import { Search } from "lucide-react";
 import ProjectCard from "./ProjectCard";
 import type { Project } from "@/lib/types";
 
-export default function ProjectGrid({ projects }: { projects: Project[] }) {
+// Group projects by category, biggest category first. Ties keep their original order,
+// and projects inside a category keep the sort order from the database.
+function sortByCategorySize(list: Project[]) {
+  const count = new Map<string, number>();
+  const firstSeen = new Map<string, number>();
+  list.forEach((p, i) => {
+    count.set(p.category, (count.get(p.category) ?? 0) + 1);
+    if (!firstSeen.has(p.category)) firstSeen.set(p.category, i);
+  });
+  return list
+    .map((p, i) => ({ p, i }))
+    .sort(
+      (a, b) =>
+        count.get(b.p.category)! - count.get(a.p.category)! ||
+        firstSeen.get(a.p.category)! - firstSeen.get(b.p.category)! ||
+        a.i - b.i,
+    )
+    .map((x) => x.p);
+}
+
+export default function ProjectGrid({ projects: unsorted }: { projects: Project[] }) {
+  const projects = useMemo(() => sortByCategorySize(unsorted), [unsorted]);
   const categories = useMemo(
     () => ["All", ...Array.from(new Set(projects.map((p) => p.category)))],
     [projects],
@@ -31,10 +52,10 @@ export default function ProjectGrid({ projects }: { projects: Project[] }) {
             <button
               key={c}
               onClick={() => setActive(c)}
-              className={`rounded-full border px-4 py-1.5 text-sm transition-colors ${
+              className={`min-h-11 rounded-full border px-5 py-2 text-[15px] font-medium transition-colors ${
                 active === c
-                  ? "border-accent bg-accent/20 text-white"
-                  : "border-line text-muted hover:border-accent/50 hover:text-white"
+                  ? "border-accent bg-accent text-white"
+                  : "border-line bg-panel text-white/80 hover:border-accent/60 hover:text-white"
               }`}
             >
               {c}
@@ -63,7 +84,7 @@ export default function ProjectGrid({ projects }: { projects: Project[] }) {
               exit={{ opacity: 0, scale: 0.96 }}
               transition={{ duration: 0.25 }}
             >
-              <ProjectCard project={p} />
+              <ProjectCard project={p} index={projects.indexOf(p)} />
             </motion.div>
           ))}
         </AnimatePresence>

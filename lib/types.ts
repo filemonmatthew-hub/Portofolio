@@ -23,7 +23,7 @@ export type ProjectInput = Omit<Project, "id" | "created_at">;
 export const PROFILE = {
   name: "Filemon Matthew",
   role: "Computer Science Student",
-  school: "BINUS University @Bandung",
+  school: "BINUS @Bandung University",
   location: "Bandung, Indonesia",
   github: "https://github.com/filemonmatthew-hub",
   linkedin: "https://www.linkedin.com/in/filemon-matthew-64734a329/",
