@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Plus, Pencil, CheckCircle2, FileEdit, Layers } from "lucide-react";
 import { deleteProject } from "./actions";
 import { getAllProjectsForAdmin } from "@/lib/projects";
+import { sortByCategorySize } from "@/lib/sort";
 import AdminShell from "@/components/AdminShell";
 import DeleteButton from "@/components/DeleteButton";
 
@@ -11,7 +12,7 @@ export default async function AdminPage({
   searchParams: Promise<{ saved?: string; deleted?: string }>;
 }) {
   const { saved, deleted } = await searchParams;
-  const projects = await getAllProjectsForAdmin();
+  const projects = sortByCategorySize(await getAllProjectsForAdmin());
   const published = projects.filter((p) => p.published).length;
   const drafts = projects.length - published;
 
