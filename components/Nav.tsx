@@ -21,6 +21,7 @@ export default function Nav({ home = false }: { home?: boolean }) {
           </a>
           <a
             href={gmailComposeUrl()}
+            data-track="email_nav"
             target="_blank"
             rel="noreferrer"
             className="rounded-full bg-white px-5 py-2.5 font-semibold text-ink transition-transform hover:scale-105"

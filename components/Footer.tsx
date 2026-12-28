@@ -19,6 +19,7 @@ export default function Footer() {
         <div className="mt-9 flex flex-wrap items-center gap-3">
           <a
             href={gmailComposeUrl()}
+            data-track="email_footer"
             target="_blank"
             rel="noreferrer"
             className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-white px-6 py-3 font-semibold text-ink transition-transform hover:scale-[1.03]"
@@ -28,6 +29,7 @@ export default function Footer() {
           <CopyEmail />
           <a
             href={PROFILE.linkedin}
+            data-track="linkedin_footer"
             target="_blank"
             rel="noreferrer"
             className="inline-flex min-h-11 items-center gap-2 rounded-2xl border border-white/20 px-5 py-3 transition-colors hover:border-accent2"
@@ -36,6 +38,7 @@ export default function Footer() {
           </a>
           <a
             href={PROFILE.github}
+            data-track="github_footer"
             target="_blank"
             rel="noreferrer"
             className="inline-flex min-h-11 items-center gap-2 rounded-2xl border border-white/20 px-5 py-3 transition-colors hover:border-accent2"

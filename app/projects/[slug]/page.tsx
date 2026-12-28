@@ -8,20 +8,6 @@ import { getProjectBySlug } from "@/lib/projects";
 
 export const revalidate = 60;
 
-// Turns [label](https://...) in a description into a link.
-function withLinks(text: string) {
-  return text.split(/(\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g).map((part, i) => {
-    const link = /^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/.exec(part);
-    return link ? (
-      <a key={i} href={link[2]} target="_blank" rel="noreferrer" className="text-accent2 underline underline-offset-4">
-        {link[1]}
-      </a>
-    ) : (
-      part
-    );
-  });
-}
-
 export default async function ProjectPage({
   params,
 }: {
@@ -55,6 +41,8 @@ export default async function ProjectPage({
           {project.demo_url && (
             <a
               href={project.demo_url}
+              data-track="live_demo"
+              data-slug={project.slug}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-accent to-accent2 px-6 py-2.5 font-medium text-ink transition-transform hover:scale-105"
@@ -65,6 +53,8 @@ export default async function ProjectPage({
           {project.repo_url && (
             <a
               href={project.repo_url}
+              data-track="source_code"
+              data-slug={project.slug}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-2 rounded-full border border-line px-6 py-2.5 transition-colors hover:border-accent"
@@ -88,7 +78,7 @@ export default async function ProjectPage({
         <div className="mt-10 grid gap-10 md:grid-cols-[1fr_240px]">
           <div>
             <h2 className="mb-3 font-mono text-sm text-accent2">Overview</h2>
-            <p className="whitespace-pre-line leading-relaxed text-white/85">{withLinks(project.description)}</p>
+            <p className="whitespace-pre-line leading-relaxed text-white/85">{project.description}</p>
           </div>
           <aside className="space-y-6">
             <div>

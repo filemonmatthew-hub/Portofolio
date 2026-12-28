@@ -26,6 +26,7 @@ export default function CopyEmail({ className = "" }: { className?: string }) {
     <button
       type="button"
       onClick={copy}
+      data-track="copy_email"
       className={`inline-flex min-h-11 items-center gap-2 rounded-2xl border border-white/20 px-5 py-3 font-medium transition-colors hover:border-accent2 ${className}`}
     >
       {done ? <Check className="h-4 w-4 text-accent2" /> : <Copy className="h-4 w-4" />}

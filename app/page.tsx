@@ -48,7 +48,7 @@ export default async function Home() {
     { n: String(projects.length), label: "projects built" },
     { n: String(games), label: "games with online leaderboards" },
     { n: "3", label: "vision models compared in one project" },
-    { n: "Computer Science", label: "BINUS Bandung" },
+    { n: "Computer Science", label: "BINUS Bandung", long: true },
   ];
 
   return (
@@ -99,6 +99,7 @@ export default async function Home() {
                 </a>
                 <a
                   href={PROFILE.github}
+                  data-track="github_hero"
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex min-h-11 items-center gap-2 rounded-2xl border border-white/20 px-5 py-3.5 transition-colors hover:border-accent"
@@ -107,6 +108,7 @@ export default async function Home() {
                 </a>
                 <a
                   href={PROFILE.linkedin}
+                  data-track="linkedin_hero"
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex min-h-11 items-center gap-2 rounded-2xl border border-white/20 px-5 py-3.5 transition-colors hover:border-accent"
@@ -124,7 +126,7 @@ export default async function Home() {
         <div className="relative z-10 mx-auto mt-16 grid max-w-6xl grid-cols-2 gap-4 lg:grid-cols-4">
           {STATS.map((s) => (
             <div key={s.label} className="rounded-2xl border border-line bg-panel/80 p-5 backdrop-blur">
-              <p className="text-gradient font-display text-4xl font-extrabold">{s.n}</p>
+              <p className={`text-gradient font-display font-extrabold ${s.long ? "text-2xl leading-[2.7rem] sm:text-3xl" : "text-4xl"}`}>{s.n}</p>
               <p className="mt-1 text-sm text-white/65">{s.label}</p>
             </div>
           ))}

@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
 import ProjectForm from "@/components/ProjectForm";
+import AdminShell from "@/components/AdminShell";
 import { getProjectById } from "@/lib/projects";
 
 export default async function EditProjectPage({
@@ -16,11 +18,20 @@ export default async function EditProjectPage({
   if (!project) notFound();
 
   return (
-    <main className="mx-auto max-w-3xl px-5 py-12">
-      <Link href="/admin" className="text-sm text-muted hover:text-white">← Back</Link>
-      <h1 className="mb-8 mt-3 text-2xl font-bold">Edit: {project.title}</h1>
-      {error && <p className="mb-6 rounded-lg bg-red-500/10 p-3 text-sm text-red-300">{error}</p>}
+    <AdminShell
+      active="projects"
+      title={`Edit: ${project.title}`}
+      narrow
+      actions={
+        <Link href="/admin" className="inline-flex items-center gap-2 text-sm text-muted hover:text-white">
+          <ArrowLeft className="h-4 w-4" /> Back to projects
+        </Link>
+      }
+    >
+      {error && (
+        <p className="mb-6 rounded-xl border border-red-500/30 bg-red-500/10 p-3.5 text-sm text-red-300">{error}</p>
+      )}
       <ProjectForm project={project} />
-    </main>
+    </AdminShell>
   );
 }

@@ -10,10 +10,15 @@ export default async function LoginPage({
   const { error } = await searchParams;
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-5">
-      <div className="w-full max-w-sm rounded-2xl border border-line bg-panel p-8">
-        <h1 className="text-2xl font-bold">Admin login</h1>
-        <p className="mt-1 text-sm text-muted">Sign in to manage your projects.</p>
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden px-5">
+      <div className="grid-bg pointer-events-none absolute inset-0 opacity-60" />
+      <div className="pointer-events-none absolute left-1/2 top-1/3 h-96 w-[34rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/20 blur-[120px]" />
+      <div className="relative z-10 w-full max-w-sm rounded-3xl border border-white/15 bg-panel/85 p-8 shadow-[0_40px_90px_-30px_rgba(139,92,246,0.5)] backdrop-blur-xl">
+        <p className="font-display text-lg font-extrabold">
+          <span className="text-gradient">Filemon</span> Admin
+        </p>
+        <h1 className="mt-6 font-display text-3xl font-extrabold tracking-tight">Welcome back</h1>
+        <p className="mt-1 text-sm text-muted">Sign in to manage your portfolio.</p>
 
         {!supabaseConfigured ? (
           <p className="mt-6 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-200">
@@ -29,7 +34,7 @@ export default async function LoginPage({
                 {error === "1" ? "Wrong email or password." : error}
               </p>
             )}
-            <button className="w-full rounded-lg bg-gradient-to-r from-accent to-accent2 py-2.5 font-medium text-ink">
+            <button className="min-h-11 w-full rounded-2xl bg-gradient-to-r from-accent to-accent2 py-3 font-semibold text-ink transition-transform hover:scale-[1.02]">
               Sign in
             </button>
           </form>

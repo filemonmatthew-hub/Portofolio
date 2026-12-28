@@ -1,7 +1,9 @@
 import Link from "next/link";
-import { Plus, Pencil, Trash2 } from "lucide-react";
-import { deleteProject, logout } from "./actions";
+import { Plus, Pencil, CheckCircle2, FileEdit, Layers } from "lucide-react";
+import { deleteProject } from "./actions";
 import { getAllProjectsForAdmin } from "@/lib/projects";
+import AdminShell from "@/components/AdminShell";
+import DeleteButton from "@/components/DeleteButton";
 
 export default async function AdminPage({
   searchParams,
@@ -10,66 +12,96 @@ export default async function AdminPage({
 }) {
   const { saved, deleted } = await searchParams;
   const projects = await getAllProjectsForAdmin();
+  const published = projects.filter((p) => p.published).length;
+  const drafts = projects.length - published;
+
+  const tiles = [
+    { icon: Layers, n: projects.length, label: "Total projects" },
+    { icon: CheckCircle2, n: published, label: "Published" },
+    { icon: FileEdit, n: drafts, label: "Drafts" },
+  ];
 
   return (
-    <main className="mx-auto max-w-4xl px-5 py-12">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">Your projects</h1>
-          <Link href="/" className="text-sm text-muted hover:text-white">
-            ← View site
-          </Link>
-        </div>
-        <div className="flex items-center gap-3">
-          <Link
-            href="/admin/new"
-            className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-accent to-accent2 px-4 py-2 text-sm font-medium text-ink"
-          >
-            <Plus className="h-4 w-4" /> New project
-          </Link>
-          <form action={logout}>
-            <button className="rounded-lg border border-line px-4 py-2 text-sm text-muted hover:text-white">
-              Sign out
-            </button>
-          </form>
-        </div>
+    <AdminShell
+      active="projects"
+      title="Your projects"
+      subtitle="Add, edit or hide the projects shown on your portfolio."
+      actions={
+        <Link
+          href="/admin/new"
+          className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-gradient-to-r from-accent to-accent2 px-5 py-2.5 font-semibold text-ink transition-transform hover:scale-105"
+        >
+          <Plus className="h-4 w-4" /> New project
+        </Link>
+      }
+    >
+      {saved && (
+        <p className="mb-6 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-sm text-emerald-300">
+          Project saved. The live site updates within a minute.
+        </p>
+      )}
+      {deleted && (
+        <p className="mb-6 rounded-xl border border-red-500/30 bg-red-500/10 p-3.5 text-sm text-red-300">
+          Project deleted.
+        </p>
+      )}
+
+      <div className="mb-8 grid grid-cols-3 gap-3">
+        {tiles.map((t) => (
+          <div key={t.label} className="rounded-2xl border border-line bg-panel/80 p-4 backdrop-blur sm:p-5">
+            <t.icon className="h-5 w-5 text-accent" />
+            <p className="mt-3 font-display text-3xl font-extrabold">{t.n}</p>
+            <p className="text-sm text-muted">{t.label}</p>
+          </div>
+        ))}
       </div>
 
-      {saved && <p className="mt-6 rounded-lg bg-emerald-500/10 p-3 text-sm text-emerald-300">Project saved.</p>}
-      {deleted && <p className="mt-6 rounded-lg bg-red-500/10 p-3 text-sm text-red-300">Project deleted.</p>}
-
-      <ul className="mt-8 space-y-3">
+      <ul className="space-y-3">
         {projects.map((p) => (
-          <li key={p.id} className="flex items-center justify-between gap-4 rounded-xl border border-line bg-panel p-4">
-            <div className="min-w-0">
-              <p className="truncate font-medium">
-                {p.title}{" "}
+          <li
+            key={p.id}
+            className="flex items-center gap-4 rounded-2xl border border-line bg-panel/80 p-3 pr-4 backdrop-blur transition-colors hover:border-accent/50"
+          >
+            <div className="h-16 w-24 shrink-0 overflow-hidden rounded-xl bg-gradient-to-br from-accent/40 to-accent2/30">
+              {p.image_url && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={p.image_url} alt="" className="h-full w-full object-cover" />
+              )}
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-semibold">{p.title}</p>
+              <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
+                <span className="rounded-full bg-accent/20 px-2.5 py-1 text-accent">{p.category}</span>
+                <span className="rounded-full border border-line px-2.5 py-1 text-muted">{p.status}</span>
                 {!p.published && (
-                  <span className="ml-2 rounded bg-white/10 px-2 py-0.5 text-xs text-muted">Draft</span>
+                  <span className="rounded-full bg-amber-500/15 px-2.5 py-1 text-amber-300">Draft</span>
                 )}
-              </p>
-              <p className="truncate text-sm text-muted">{p.category} · {p.status}</p>
+                {p.featured && (
+                  <span className="rounded-full bg-accent2/15 px-2.5 py-1 text-accent2">Featured</span>
+                )}
+              </div>
             </div>
             <div className="flex shrink-0 items-center gap-2">
-              <Link href={`/admin/${p.id}`} className="rounded-lg border border-line p-2 hover:border-accent" aria-label="Edit">
+              <Link
+                href={`/admin/${p.id}`}
+                className="inline-flex items-center gap-2 rounded-xl border border-line px-3.5 py-2.5 text-sm transition-colors hover:border-accent"
+              >
                 <Pencil className="h-4 w-4" />
+                <span className="hidden sm:inline">Edit</span>
               </Link>
               <form action={deleteProject}>
                 <input type="hidden" name="id" value={p.id} />
-                <button className="rounded-lg border border-line p-2 text-red-400 hover:border-red-400" aria-label="Delete">
-                  <Trash2 className="h-4 w-4" />
-                </button>
+                <DeleteButton title={p.title} />
               </form>
             </div>
           </li>
         ))}
         {projects.length === 0 && (
-          <li className="rounded-xl border border-dashed border-line p-10 text-center text-muted">
+          <li className="rounded-2xl border border-dashed border-line p-12 text-center text-muted">
             No projects in the database yet. Click &quot;New project&quot; to add your first one.
-            Until then the site shows the sample projects.
           </li>
         )}
       </ul>
-    </main>
+    </AdminShell>
   );
 }

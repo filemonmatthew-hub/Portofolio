@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Sora, DM_Sans } from "next/font/google";
 import "./globals.css";
+import Tracker from "@/components/Tracker";
 import SoundToggle from "@/components/SoundToggle";
-import VisitStats from "@/components/VisitStats";
 
 const display = Sora({ subsets: ["latin"], weight: ["600", "800"], variable: "--font-sora" });
 const body = DM_Sans({ subsets: ["latin"], weight: ["400", "500", "700"], variable: "--font-dmsans" });
@@ -19,7 +19,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen antialiased">
         {children}
         <SoundToggle />
-        <VisitStats />
+        <Tracker />
       </body>
     </html>
   );
