@@ -18,7 +18,7 @@ Open http://localhost:3000
 1. Go to supabase.com, click **New project**, name it e.g. `portfolio`.
 2. Open **SQL Editor**, paste everything in `supabase/schema.sql`, and run it.
 3. Open **Authentication > Users > Add user**, create a user with your email `filemonmatthew@gmail.com` and a strong password (tick "Auto confirm user").
-4. Open **Authentication > Sign In / Providers** and turn **off** "Allow new users to sign up", so only you can ever log in.
+4. Game leaderboards use Google login at `/masuk`, so "Allow new users to sign up" stays **on** with "Confirm email" **on**. Admin rights are tied to one email in the database policies, not to being signed in.
 5. Open **Project Settings > API** and copy the Project URL and the publishable (anon) key.
 
 ## 3. Environment variables
