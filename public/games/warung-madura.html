@@ -141,6 +141,12 @@ const Papan=(()=>{
  return{buka,skor,tutup};
 })();
 </script>
+<script>
+/* hitung kunjungan (Vercel Web Analytics), hanya di situs ini */
+window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};
+va('beforeSend',function(e){try{if(localStorage.getItem('stats-owner')==='1')return null}catch(x){}return Object.assign({},e,{url:e.url.split(/[?#]/)[0]})});
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </head><body><div id="app">
 
 <style>

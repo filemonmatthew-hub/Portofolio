@@ -35,6 +35,13 @@ export default function PrivasiPage() {
         dijual dan tidak dipakai untuk iklan.
       </p>
 
+      <h2 className={H}>Statistik kunjungan</h2>
+      <p className={P}>
+        Situs ini menghitung kunjungan lewat Vercel Web Analytics: halaman yang dibuka, tombol yang
+        diklik, asal tautan, negara, dan jenis perangkat. Datanya tidak dihubungkan ke akun
+        peringkatmu.
+      </p>
+
       <h2 className={H}>Menghapus data</h2>
       <p className={P}>
         Buka{" "}

@@ -132,6 +132,12 @@ const Papan=(()=>{
  return{buka,skor,tutup};
 })();
 </script>
+<script>
+/* hitung kunjungan (Vercel Web Analytics), hanya di situs ini */
+window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};
+va('beforeSend',function(e){try{if(localStorage.getItem('stats-owner')==='1')return null}catch(x){}return Object.assign({},e,{url:e.url.split(/[?#]/)[0]})});
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </head><body>
 <meta name="claude:search" content="Game bertahan hidup roguelike bergaya Vampire Survivors dalam bahasa Indonesia. Pemain mengendalikan robot pemilah sampah yang menembak otomatis, mengumpulkan material daur ulang, memilih upgrade, dan melawan boss. Bisa dimainkan dengan keyboard atau sentuhan.">
 <meta name="claude:viewport-fit-sides" content="cover">

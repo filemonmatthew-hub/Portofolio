@@ -74,7 +74,13 @@ h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.1
 #pList .no{color:var(--rd)}#pList .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pList .sk{font-weight:600}#pList .aku{background:var(--am);color:#221405;border-radius:8px;border-color:transparent}#pList .aku .no{color:inherit}
 .bar{display:flex;flex-wrap:wrap;gap:10px}.skr{margin-bottom:4px}a.b{text-decoration:none;display:inline-grid;place-items:center}
 #kDlg{margin:auto;background:#1f1711;color:var(--kr);border:0;border-radius:12px;padding:18px;width:min(92vw,420px);max-height:94vh}#kDlg::backdrop{background:#000b}#kGbr{width:auto;max-width:100%;max-height:48vh;display:block;margin:0 auto 12px;border-radius:8px}#kDlg label{font-size:15px;color:var(--rd)}#kTeks{resize:none;margin:4px 0 12px;font-size:15px}
-</style></head><body>
+</style><script>
+/* hitung kunjungan (Vercel Web Analytics), hanya di situs ini */
+window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};
+va('beforeSend',function(e){try{if(localStorage.getItem('stats-owner')==='1')return null}catch(x){}return Object.assign({},e,{url:e.url.split(/[?#]/)[0]})});
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</head><body>
 <div id="menu"><header id="hero"><div><h1>Bengkel Kenangan</h1><p>Pelanggan antre, barangnya rusak semua, dan sewa bengkel harus kebayar. Benerin satu-satu, sekalian dengerin ceritanya.</p><span><button class="b u" id="mulai">Buka bengkel</button><button class="b" id="ulang" hidden>Mulai dari awal</button><button class="b" id="peringkat">Peringkat</button></span></div></header>
 <section id="rak" hidden><h2>Cerita yang sudah selesai</h2><div id="kartu"></div></section></div>
 <div id="depan" hidden><div class="atas"><button class="b" id="dMenu">Menu</button><h1 id="dJdl"></h1><button class="b sr" aria-pressed="true">Suara: nyala</button></div><div id="dInfo"></div><div id="dIsi"></div><div id="dAksi"></div></div>

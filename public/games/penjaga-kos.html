@@ -58,7 +58,13 @@ h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:70
 #app.menu{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}#app.menu #sisi{display:none}#app.menu #feed{width:max(100%,calc(100dvh*16/9));flex:none}#app.menu #cv{cursor:default}
 #judul{background:linear-gradient(75deg,#050705d9,#05070500 62%)}
 @media(max-aspect-ratio:1/1){#app.adaTamu #stat{display:none}#app.adaTamu #sisi{padding-top:152px;background:var(--hijau)}#app.menu #layar{overflow:hidden;place-items:start}#app.menu #feed{width:calc(72dvh*16/9)}#judul{background:linear-gradient(#0000 30%,#050705 72%)}}
-</style></head><body>
+</style><script>
+/* hitung kunjungan (Vercel Web Analytics), hanya di situs ini */
+window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};
+va('beforeSend',function(e){try{if(localStorage.getItem('stats-owner')==='1')return null}catch(x){}return Object.assign({},e,{url:e.url.split(/[?#]/)[0]})});
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</head><body>
 <div id="app">
  <section id="layar" aria-label="Layar CCTV"><div id="feed"><canvas id="cv" width="1280" height="720"></canvas>
   <div class="pos osd" id="nm"></div><div class="pos osd" id="jam"></div><div class="pos osd" id="rec"><i></i><span></span></div>
