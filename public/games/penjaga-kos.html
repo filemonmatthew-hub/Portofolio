@@ -225,6 +225,87 @@ class Musik{
   if(T>.42){if(this.tJ<now)this.tJ=now+.05;while(this.tJ<now+.5){this.jantung(this.tJ,.22+T*.2);this.tJ+=1.12-T*.52}}}
 }
 </script>
+<script>/* ---------- papan peringkat online ---------- */
+const Papan=(()=>{
+ const C={game:'penjaga-kos',ket:'Bertahan paling lama di mode lembur',min:5,fmt:n=>n<60?n+' dtk':Math.floor(n/60)+' mnt '+n%60+' dtk',bg:'#050705d9',kertas:'#efe8cf',tinta:'#1d1c14',judul:'#174a31',garis:'0',r:'4px',rb:'3px',font:'"Barlow",system-ui,sans-serif',fjudul:'"Barlow Condensed","Barlow",sans-serif',tombol:'#174a31',tombolT:'#fff',pudar:'#cbbf95',aku:'#174a31',akuT:'#fff',fokus:'#c9781c'};
+ const URL_='https://rnzahxgzewikdzzitkiu.supabase.co/rest/v1/',KEY='sb_publishable_l2qxgOWyeK2NeYX_5Npf7Q_UIOkr7sl';
+ const mem={},get=k=>{try{return localStorage.getItem(k)}catch(e){return mem[k]||null}},set=(k,v)=>{mem[k]=v;try{localStorage.setItem(k,v)}catch(e){}};
+ let pid=get('papan-pid');if(!pid){pid=Math.random().toString(36).slice(2,10)+Date.now().toString(36);set('papan-pid',pid)}
+ const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+ async function api(path,body,h={}){
+  const a=new AbortController(),t=setTimeout(()=>a.abort(),12000);
+  try{const r=await fetch(URL_+path,{method:'POST',signal:a.signal,headers:{apikey:KEY,'Content-Type':'application/json',...h},body:JSON.stringify(body)});if(!r.ok)throw new Error(r.status);return r}finally{clearTimeout(t)}
+ }
+ const top=async()=>(await api('rpc/arcade_top',{p_game:C.game,p_player:pid})).json();
+ const css=document.createElement('style');
+ css.textContent=`.pp{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;padding:14px;background:${C.bg};overflow:hidden}
+.pp-k{display:flex;flex-direction:column;width:min(430px,100%);max-height:100%;padding:18px;background:${C.kertas};color:${C.tinta};border:${C.garis};border-radius:${C.r};font-family:${C.font};text-align:left}
+.pp-k h2{margin:0 0 4px;padding:0;background:none;border:0;color:${C.judul};font:400 28px/1.1 ${C.fjudul};text-align:left;text-shadow:none}
+.pp-k>p{margin:0 0 10px;font-size:16px;line-height:1.35}
+.pp-k ol{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1 1 auto;min-height:0;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.pp-k li{display:flex;align-items:center;gap:10px;padding:9px 10px;font-size:17px;line-height:1.2;border-bottom:1px solid ${C.pudar}}
+.pp-k li.me{background:${C.aku};color:${C.akuT};border-radius:8px;border-color:transparent}
+.pp-k li.gap{margin-top:12px}
+.pp-k li i{font:400 17px/1 ${C.fjudul};min-width:30px;font-style:normal}
+.pp-k li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.pp-k li b{font:700 17px/1.2 ${C.font};font-variant-numeric:tabular-nums;white-space:nowrap}
+.pp .pp-b,.pp-s .pp-b{flex:none;width:auto;min-width:0;min-height:48px;margin:0;padding:8px 18px;border:${C.garis};border-radius:${C.rb};background:${C.tombol};color:${C.tombolT};font:400 18px/1.1 ${C.fjudul};box-shadow:none;cursor:pointer}
+.pp .pp-b{margin-top:14px}.pp-b:disabled{opacity:.6}
+.pp-s{margin:12px 0;font-family:${C.font};text-align:left}
+.pp-s label{display:block;margin-bottom:5px;font-size:16px;font-weight:600}
+.pp-s form{display:flex;gap:8px;margin:0}
+.pp-s input{flex:1;min-width:0;min-height:48px;margin:0;padding:8px 12px;border:2px solid ${C.tinta};border-radius:${C.rb};background:#fff;color:#1b1210;font:600 17px ${C.font};user-select:text;-webkit-user-select:text;touch-action:auto}
+.pp-s p.pp-m{margin:9px 0 0;font-size:16px;line-height:1.3;min-height:21px}
+.pp-s .pp-l{display:inline-flex;align-items:center;min-height:44px;width:auto;margin:0;padding:0;border:0;background:none;box-shadow:none;color:inherit;font:700 16px ${C.font};text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.pp-b:focus-visible,.pp-l:focus-visible,.pp-s input:focus-visible{outline:3px solid ${C.fokus};outline-offset:2px}`;
+ document.head.append(css);
+ let lapis=null,balik=null;
+ function tutup(){if(!lapis)return false;lapis.remove();lapis=null;if(balik&&balik.isConnected)balik.focus({preventScroll:true});return true}
+ function buka(){
+  tutup();balik=document.activeElement;
+  const k=mk('div','pp-k'),ol=mk('ol'),st=mk('p');st.setAttribute('role','status');
+  lapis=mk('div','pp');lapis.setAttribute('role','dialog');lapis.setAttribute('aria-modal','true');lapis.setAttribute('aria-label','Peringkat');
+  const x=mk('button','pp-b','Tutup'),ul=mk('button','pp-b','Coba lagi');x.type=ul.type='button';ul.hidden=true;x.onclick=tutup;
+  k.append(mk('h2','','Peringkat'),mk('p','',C.ket),st,ol,ul,x);lapis.append(k);
+  lapis.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')tutup();if(e.key==='Tab'){const f=[ul,x].filter(b=>!b.hidden);e.preventDefault();f[(f.indexOf(document.activeElement)+1)%f.length].focus()}});
+  const ini=lapis;
+  async function muat(){
+   ul.hidden=true;st.hidden=false;st.textContent='Memuat...';ol.textContent='';
+   try{
+    const rows=await top();if(lapis!==ini)return;let last=0;
+    for(const r of rows){const li=mk('li',(r.me?'me':'')+(r.pos>last+1?' gap':''));last=r.pos;li.append(mk('i','',r.pos),mk('span','',r.name+(r.me?' (kamu)':'')),mk('b','',C.fmt(r.score)));ol.append(li)}
+    st.hidden=!!rows.length;st.textContent=rows.length?'':'Belum ada skor. Jadilah yang pertama!';
+   }catch(e){st.textContent='Peringkat tidak bisa dimuat. Cek koneksi internet.';ul.hidden=false}
+  }
+  ul.onclick=muat;document.body.append(lapis);x.focus({preventScroll:true});muat();
+ }
+ /* Pasang kotak kirim skor tepat sebelum elemen ref. */
+ function skor(ref,n,catatan){
+  if(!ref||!(n>=C.min)&&!catatan)return;
+  const s=mk('div','pp-s'),msg=mk('p','pp-m');msg.setAttribute('role','status');
+  const lihat=mk('button','pp-l','Lihat peringkat');lihat.type='button';lihat.onclick=buka;
+  s.addEventListener('keydown',e=>e.stopPropagation());s.addEventListener('keyup',e=>e.stopPropagation());
+  if(catatan){msg.textContent=catatan;s.append(msg,lihat);ref.before(s);return}
+  const f=mk('form'),l=mk('label','','Kirim ke peringkat'),i=mk('input'),b=mk('button','pp-b','Kirim');
+  l.htmlFor=i.id='pp-nama';i.maxLength=14;i.placeholder='Nama kamu';i.autocomplete='nickname';i.enterKeyHint='send';i.value=get('papan-nama')||'';b.type='submit';
+  f.append(i,b);s.append(l,f,msg,lihat);ref.before(s);
+  let kirim=false;
+  async function go(){
+   const nama=i.value.trim().slice(0,14);if(kirim)return;if(!nama){msg.textContent='Isi nama dulu.';i.focus();return}
+   kirim=true;b.disabled=true;msg.textContent='Mengirim...';
+   try{await api('arcade_scores',{game:C.game,player:pid,name:nama,score:n},{Prefer:'return=minimal'})}
+   catch(e){kirim=false;b.disabled=false;msg.textContent='Gagal kirim. Cek internet, lalu coba lagi.';return}
+   set('papan-nama',nama);if(n>+(get('papan-'+C.game)||0))set('papan-'+C.game,n);
+   l.hidden=f.hidden=true;l.style.display=f.style.display='none';msg.textContent='Skor terkirim!';
+   try{const me=(await top()).find(r=>r.me);if(me)msg.textContent=`Skor terkirim! Kamu di peringkat ${me.pos}.`}catch(e){}
+  }
+  f.onsubmit=e=>{e.preventDefault();go()};
+  const best=+(get('papan-'+C.game)||0);
+  if(i.value){if(n>best)go();else msg.textContent=`Skor terbaikmu di peringkat masih ${C.fmt(best)}.`}
+ }
+ return{buka,skor,tutup};
+})();
+</script>
 <script>'use strict';
 const $=i=>document.getElementById(i), acak=a=>a[Math.random()*a.length|0], R=(a,b)=>a+Math.random()*(b-a), jepit=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* ---------- data ---------- */
@@ -398,7 +479,7 @@ function intro(m){const c=MALAM[m];G=null;kotor=true;$('judul').hidden=true;$('s
 function selesai(){G.usai=true;$('tamu').hidden=true;$('jeglek').hidden=true;if(lapor){lapor.c.remove();lapor=null}tutup()}
 const rek=()=>`<div class="rek"><div><b>${G.benar}</b>Keputusan benar</div><div><b>${G.salah}</b>Kesalahan</div><div><b>Rp${G.gaji} rb</b>Gaji malam ini</div></div>`;
 function kalah(t){if(G.usai)return;selesai();const l=G.m===6;if(l){const j=Math.round(G.t);S.gaji+=G.gaji;const rc=j>S.lembur;if(rc)S.lembur=j;simpan();el(`<h2>Lembur selesai</h2><p>${t} Kamu bertahan ${j} detik${rc?', rekor baru':`. Rekormu ${S.lembur} detik`}.</p>${rek()}<div class="brs"><button class="tbl" id="ok">Lembur lagi</button><button class="tbl k" id="kl">Ke menu</button></div>`)}
- else el(`<h2>Nyali habis, kamu kabur</h2><p>${t} Kamu ketemu lagi di warung depan, masih pegang senter.</p>${rek()}<div class="brs"><button class="tbl" id="ok">Ulang malam ${G.m}</button><button class="tbl k" id="kl">Ke menu</button></div>`);const m=G.m;$('ok').onclick=()=>intro(m);$('kl').onclick=()=>{tutup();menu()}}
+ else el(`<h2>Nyali habis, kamu kabur</h2><p>${t} Kamu ketemu lagi di warung depan, masih pegang senter.</p>${rek()}<div class="brs"><button class="tbl" id="ok">Ulang malam ${G.m}</button><button class="tbl k" id="kl">Ke menu</button></div>`);const m=G.m;$('ok').onclick=()=>intro(m);$('kl').onclick=()=>{tutup();menu()};if(l)Papan.skor($('kIsi').querySelector('.brs'),Math.round(G.t))}
 function menang(){selesai();SFX.pagi();const m=G.m;S.gaji+=G.gaji;if(m<5)S.m=Math.max(S.m,m+1);else{S.tamat=1;S.m=5}simpan();
  if(m===5){el(`<h2>Pukul 04.00, gajian</h2><div class="pesan"><div class="msg"><b>Kamu</b>Bu, lima malam beres. Gaji ditransfer ke rekening biasa ya.</div><div class="msg"><b>Bu Kos</b>Maaf, ini siapa ya?</div><div class="msg"><b>Kamu</b>Penjaga malam, Bu. Kan Ibu yang WA tiap malam.</div><div class="msg"><b>Bu Kos</b>Mas, saya baru ganti nomor hari ini. HP saya yang lama hilang sebulan lalu. Terakhir ketinggalan di kamar 201.</div></div>${rek()}<p style="margin-bottom:14px">Mode Lembur terbuka. Kalau berani balik lagi.</p><div class="brs"><button class="tbl" id="ok">Lembur</button><button class="tbl k" id="kl">Ke menu</button></div>`);$('ok').onclick=()=>intro(6);$('kl').onclick=()=>{tutup();menu()};setTimeout(()=>SFX.tawa(.5),1800);return}
  toko(m)}
@@ -406,12 +487,12 @@ function toko(m){el(`<h2>Malam ${m} selamat</h2>${rek()}<p>Belanja dulu di warun
  $('toko').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const k=b.dataset.k;S.gaji-=TOKO[k][2];S.b[k]=1;simpan();SFX.benar();toko(m)};$('ok').onclick=()=>intro(m+1);$('kl').onclick=()=>{tutup();menu()}}
 function cara(){el(`<h2>Cara jaga malam</h2><div class="pesan"><div class="msg"><b>Gerbang</b>Ketuk badan bagian atas buat lihat wajah, bagian bawah buat lihat kaki dan bayangan. Cocokkan dengan Buku kos, lalu Bukakan atau Usir.</div><div class="msg"><b>Kejanggalan</b>Ada benda atau sosok yang berubah? Ketuk tepat di situ. Tahan Foto awal buat lihat keadaan normal.</div><div class="msg"><b>Mbak baju putih</b>Buka kameranya, tekan Sorot lampu. Kalau sudah di jendela pos, sorot dari Jendela pos.</div><div class="msg"><b>Di laptop</b>Angka 1 sampai 6 pindah kamera, 7 jendela pos, Spasi sorot, F foto awal, B buku, H HP.</div></div><button class="tbl" id="ok">Paham</button>`);$('ok').onclick=tutup}
 function menu(){$('app').classList.add('menu');G=null;kam='pos';z={x:.5,y:.5,s:1};kotor=true;uKunci='';$('judul').hidden=false;$('tamu').hidden=true;$('jeglek').hidden=true;$('app').classList.remove('adaTamu');for(const i of['nm','jam'])$(i).textContent='';$('rec').hidden=true;
- $('jTbl').innerHTML=`<button class="tbl" id="mLanjut">${S.m>1&&!S.tamat?'Lanjut malam '+S.m:S.tamat?'Lembur':'Mulai malam 1'}</button>${S.m>1?'<button class="tbl k" id="mPilih">Pilih malam</button>':''}<button class="tbl k" id="mCara">Cara main</button>`;$('mLanjut').onclick=()=>{audio();intro(S.tamat?6:S.m)};$('mCara').onclick=()=>{audio();cara()};
+ $('jTbl').innerHTML=`<button class="tbl" id="mLanjut">${S.m>1&&!S.tamat?'Lanjut malam '+S.m:S.tamat?'Lembur':'Mulai malam 1'}</button>${S.m>1?'<button class="tbl k" id="mPilih">Pilih malam</button>':''}<button class="tbl k" id="mPrk">Peringkat</button><button class="tbl k" id="mCara">Cara main</button>`;$('mPrk').onclick=()=>{audio();Papan.buka()};$('mLanjut').onclick=()=>{audio();intro(S.tamat?6:S.m)};$('mCara').onclick=()=>{audio();cara()};
  if($('mPilih'))$('mPilih').onclick=()=>{el(`<h2>Pilih malam</h2><div class="brs">${[1,2,3,4,5].filter(i=>i<=S.m).map(i=>`<button class="tbl" data-m="${i}">Malam ${i}</button>`).join('')}</div><p style="margin:14px 0">Uang Rp${S.gaji} rb.${S.lembur?` Rekor lembur ${S.lembur} detik.`:''}</p><button class="tbl k" id="ok">Kembali</button>`);$('kIsi').onclick=e=>{const m=e.target.dataset?.m;if(m){$('kIsi').onclick=null;audio();intro(+m)}};$('ok').onclick=()=>{$('kIsi').onclick=null;tutup()}}}
 KAM.forEach(k=>muat(k[0]));muat('pos');muat('lorong2_kunti2');$('sMalam').textContent='Malam '+S.m;menu();requestAnimationFrame(putar);
 addEventListener('pointerdown',()=>audio(),{once:true});
 /* dipanggil pembungkus Android */
-self.appBack=()=>{if(!$('kartu').hidden){const b=$('kl')||$('ok');if(jeda||hpBuka||G===null||G.usai){(jeda||hpBuka?$('ok'):b)?.click()}else tutup();return 1}if(G&&!G.usai){$('bJeda').click();return 1}return 0};
+self.appBack=()=>{if(Papan.tutup())return 1;if(!$('kartu').hidden){const b=$('kl')||$('ok');if(jeda||hpBuka||G===null||G.usai){(jeda||hpBuka?$('ok'):b)?.click()}else tutup();return 1}if(G&&!G.usai){$('bJeda').click();return 1}return 0};
 self.appPause=()=>{if(G&&!G.usai&&!lapis)$('bJeda').click();if(A)A.suspend()};
 </script>
 </body></html>

@@ -16,7 +16,89 @@ button{border:0;color:var(--ink);cursor:pointer;touch-action:none;-webkit-tap-hi
 button:focus-visible{outline:4px solid #fff;outline-offset:-6px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head><body><div id="app">
+</style><script>
+/* ---------- papan peringkat online ---------- */
+const Papan=(()=>{
+ const C={game:'kang-parkir',ket:'Mobil terparkir terbanyak di mode lembur',min:1,fmt:n=>n+' mobil',bg:'#2a1a14cc',kertas:'#fff6df',tinta:'#2a1a14',judul:'#2a1a14',garis:'3px solid #2a1a14',r:'18px',rb:'12px',font:'Nunito,system-ui,sans-serif',fjudul:'"Lilita One",Impact,sans-serif',tombol:'#ffd21f',tombolT:'#2a1a14',pudar:'#d9c9a0',aku:'#0b716a',akuT:'#fff',fokus:'#e0262b'};
+ const URL_='https://rnzahxgzewikdzzitkiu.supabase.co/rest/v1/',KEY='sb_publishable_l2qxgOWyeK2NeYX_5Npf7Q_UIOkr7sl';
+ const mem={},get=k=>{try{return localStorage.getItem(k)}catch(e){return mem[k]||null}},set=(k,v)=>{mem[k]=v;try{localStorage.setItem(k,v)}catch(e){}};
+ let pid=get('papan-pid');if(!pid){pid=Math.random().toString(36).slice(2,10)+Date.now().toString(36);set('papan-pid',pid)}
+ const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+ async function api(path,body,h={}){
+  const a=new AbortController(),t=setTimeout(()=>a.abort(),12000);
+  try{const r=await fetch(URL_+path,{method:'POST',signal:a.signal,headers:{apikey:KEY,'Content-Type':'application/json',...h},body:JSON.stringify(body)});if(!r.ok)throw new Error(r.status);return r}finally{clearTimeout(t)}
+ }
+ const top=async()=>(await api('rpc/arcade_top',{p_game:C.game,p_player:pid})).json();
+ const css=document.createElement('style');
+ css.textContent=`.pp{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;padding:14px;background:${C.bg};overflow:hidden}
+.pp-k{display:flex;flex-direction:column;width:min(430px,100%);max-height:100%;padding:18px;background:${C.kertas};color:${C.tinta};border:${C.garis};border-radius:${C.r};font-family:${C.font};text-align:left}
+.pp-k h2{margin:0 0 4px;padding:0;background:none;border:0;color:${C.judul};font:400 28px/1.1 ${C.fjudul};text-align:left;text-shadow:none}
+.pp-k>p{margin:0 0 10px;font-size:16px;line-height:1.35}
+.pp-k ol{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1 1 auto;min-height:0;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.pp-k li{display:flex;align-items:center;gap:10px;padding:9px 10px;font-size:17px;line-height:1.2;border-bottom:1px solid ${C.pudar}}
+.pp-k li.me{background:${C.aku};color:${C.akuT};border-radius:8px;border-color:transparent}
+.pp-k li.gap{margin-top:12px}
+.pp-k li i{font:400 17px/1 ${C.fjudul};min-width:30px;font-style:normal}
+.pp-k li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.pp-k li b{font:700 17px/1.2 ${C.font};font-variant-numeric:tabular-nums;white-space:nowrap}
+.pp .pp-b,.pp-s .pp-b{flex:none;width:auto;min-width:0;min-height:48px;margin:0;padding:8px 18px;border:${C.garis};border-radius:${C.rb};background:${C.tombol};color:${C.tombolT};font:400 18px/1.1 ${C.fjudul};box-shadow:none;cursor:pointer}
+.pp .pp-b{margin-top:14px}.pp-b:disabled{opacity:.6}
+.pp-s{margin:12px 0;font-family:${C.font};text-align:left}
+.pp-s label{display:block;margin-bottom:5px;font-size:16px;font-weight:600}
+.pp-s form{display:flex;gap:8px;margin:0}
+.pp-s input{flex:1;min-width:0;min-height:48px;margin:0;padding:8px 12px;border:2px solid ${C.tinta};border-radius:${C.rb};background:#fff;color:#1b1210;font:600 17px ${C.font};user-select:text;-webkit-user-select:text;touch-action:auto}
+.pp-s p.pp-m{margin:9px 0 0;font-size:16px;line-height:1.3;min-height:21px}
+.pp-s .pp-l{display:inline-flex;align-items:center;min-height:44px;width:auto;margin:0;padding:0;border:0;background:none;box-shadow:none;color:inherit;font:700 16px ${C.font};text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.pp-b:focus-visible,.pp-l:focus-visible,.pp-s input:focus-visible{outline:3px solid ${C.fokus};outline-offset:2px}`;
+ document.head.append(css);
+ let lapis=null,balik=null;
+ function tutup(){if(!lapis)return false;lapis.remove();lapis=null;if(balik&&balik.isConnected)balik.focus({preventScroll:true});return true}
+ function buka(){
+  tutup();balik=document.activeElement;
+  const k=mk('div','pp-k'),ol=mk('ol'),st=mk('p');st.setAttribute('role','status');
+  lapis=mk('div','pp');lapis.setAttribute('role','dialog');lapis.setAttribute('aria-modal','true');lapis.setAttribute('aria-label','Peringkat');
+  const x=mk('button','pp-b','Tutup'),ul=mk('button','pp-b','Coba lagi');x.type=ul.type='button';ul.hidden=true;x.onclick=tutup;
+  k.append(mk('h2','','Peringkat'),mk('p','',C.ket),st,ol,ul,x);lapis.append(k);
+  lapis.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')tutup();if(e.key==='Tab'){const f=[ul,x].filter(b=>!b.hidden);e.preventDefault();f[(f.indexOf(document.activeElement)+1)%f.length].focus()}});
+  const ini=lapis;
+  async function muat(){
+   ul.hidden=true;st.hidden=false;st.textContent='Memuat...';ol.textContent='';
+   try{
+    const rows=await top();if(lapis!==ini)return;let last=0;
+    for(const r of rows){const li=mk('li',(r.me?'me':'')+(r.pos>last+1?' gap':''));last=r.pos;li.append(mk('i','',r.pos),mk('span','',r.name+(r.me?' (kamu)':'')),mk('b','',C.fmt(r.score)));ol.append(li)}
+    st.hidden=!!rows.length;st.textContent=rows.length?'':'Belum ada skor. Jadilah yang pertama!';
+   }catch(e){st.textContent='Peringkat tidak bisa dimuat. Cek koneksi internet.';ul.hidden=false}
+  }
+  ul.onclick=muat;document.body.append(lapis);x.focus({preventScroll:true});muat();
+ }
+ /* Pasang kotak kirim skor tepat sebelum elemen ref. */
+ function skor(ref,n,catatan){
+  if(!ref||!(n>=C.min)&&!catatan)return;
+  const s=mk('div','pp-s'),msg=mk('p','pp-m');msg.setAttribute('role','status');
+  const lihat=mk('button','pp-l','Lihat peringkat');lihat.type='button';lihat.onclick=buka;
+  s.addEventListener('keydown',e=>e.stopPropagation());s.addEventListener('keyup',e=>e.stopPropagation());
+  if(catatan){msg.textContent=catatan;s.append(msg,lihat);ref.before(s);return}
+  const f=mk('form'),l=mk('label','','Kirim ke peringkat'),i=mk('input'),b=mk('button','pp-b','Kirim');
+  l.htmlFor=i.id='pp-nama';i.maxLength=14;i.placeholder='Nama kamu';i.autocomplete='nickname';i.enterKeyHint='send';i.value=get('papan-nama')||'';b.type='submit';
+  f.append(i,b);s.append(l,f,msg,lihat);ref.before(s);
+  let kirim=false;
+  async function go(){
+   const nama=i.value.trim().slice(0,14);if(kirim)return;if(!nama){msg.textContent='Isi nama dulu.';i.focus();return}
+   kirim=true;b.disabled=true;msg.textContent='Mengirim...';
+   try{await api('arcade_scores',{game:C.game,player:pid,name:nama,score:n},{Prefer:'return=minimal'})}
+   catch(e){kirim=false;b.disabled=false;msg.textContent='Gagal kirim. Cek internet, lalu coba lagi.';return}
+   set('papan-nama',nama);if(n>+(get('papan-'+C.game)||0))set('papan-'+C.game,n);
+   l.hidden=f.hidden=true;l.style.display=f.style.display='none';msg.textContent='Skor terkirim!';
+   try{const me=(await top()).find(r=>r.me);if(me)msg.textContent=`Skor terkirim! Kamu di peringkat ${me.pos}.`}catch(e){}
+  }
+  f.onsubmit=e=>{e.preventDefault();go()};
+  const best=+(get('papan-'+C.game)||0);
+  if(i.value){if(n>best)go();else msg.textContent=`Skor terbaikmu di peringkat masih ${C.fmt(best)}.`}
+ }
+ return{buka,skor,tutup};
+})();
+</script>
+</head><body><div id="app">
 <style>
 #hud{background:var(--org);color:#fff;display:flex;align-items:center;gap:14px;padding:6px 12px;border-bottom:7px solid #e8edd2;box-shadow:inset 0 -3px #c94a00}
 #hud b{font-size:20px;line-height:1.1;display:block;white-space:nowrap}
@@ -160,7 +242,7 @@ function tone(f,f2,d,ty,g,t=0){if(!A)return;const o=A.createOscillator(),n=A.cre
 function noise(d,f,g,t=0){if(!A)return;const o=A.createBufferSource(),b=A.createBiquadFilter(),n=A.createGain(),s=Math.max(A.currentTime,t);o.buffer=nb;b.type='bandpass';b.frequency.value=f;n.gain.setValueAtTime(g,s);n.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(b).connect(n).connect(mg);o.start(s);o.stop(s+d)}
 const S={pri(){for(let i=0;i<9;i++)tone(i%2?2350:2650,2500,.05,'square',.13,A?A.currentTime+i*.04:0)},coin(){tone(990,990,.08,'square',.12);tone(1480,1480,.25,'square',.12,A?A.currentTime+.08:0)},crash(){buzz([90,40,120]);noise(.5,700,1);tone(150,40,.4,'sawtooth',.4)},yell(f){tone(f,f*.8,.13,'sawtooth',.13)},hop(){tone(420,210,.2,'sawtooth',.25);noise(.25,2600,.25)},bad(){tone(240,110,.4,'triangle',.3)},meow(){tone(700,1100,.14,'sawtooth',.12);tone(1100,520,.3,'sawtooth',.12,A?A.currentTime+.13:0)},boom(){noise(.5,300,.35);noise(.35,3000,.08,A?A.currentTime+.12:0)},win(){buzz(35);[523,659,784,1047].forEach((f,i)=>tone(f,f,.22,'square',.1,A?A.currentTime+i*.12:0))}};
 function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
-function appBack(){if(G.mode=='play'){pause();return 1}if(G.mode=='menu'&&!$('ov').classList.contains('dim'))return 0;menu();return 1}
+function appBack(){if(Papan.tutup())return 1;if(G.mode=='play'){pause();return 1}if(G.mode=='menu'&&!$('ov').classList.contains('dim'))return 0;menu();return 1}
 function appPause(){pause();if(A)A.suspend()}
 function music(){if(!A||G.mode!='play')return;if(nt<A.currentTime)nt=A.currentTime+.05;while(nt<A.currentTime+.15){const s=step++%32,q=s%16;
  if([0,6,8,14].includes(q))tone(130,55,.16,'sine',.35,nt);if([3,4,10,11,13,15].includes(q))tone(q%2?420:330,250,.07,'triangle',.18,nt);if(q%4==2)noise(.04,7000,.12,nt);
@@ -171,8 +253,8 @@ function ov(html,dim=true){$('ov').hidden=false;$('ov').className=dim?'dim':'';$
 function bind(id,f){$(id).onclick=()=>{au();f()}}
 const stars=(d,c='st')=>`<span class="${c}" aria-label="${bits(d)} dari 3 bintang">${[0,1,2].map(i=>`<i class="${(sv.stars[d]||0)>>i&1?'y':''}"></i>`).join('')}</span>`,bits=d=>[0,1,2].filter(i=>(sv.stars[d]||0)>>i&1).length;
 function menu(){G.mode='menu';G.car=G.cat=null;G.motors=[];G.fl=[];G.pa=[];mkBg('siang');$('ctl').hidden=$('drv').hidden=$('hud').hidden=true;const all=sv.day>=DAYS.length,n=tot();if(n>=30)ach('b30');
- ov(`<h1>Kang Parkir<br>Legend</h1><div class="card">${sv.day||n?`<p><b style="font-size:22px">${pangkat()}</b><br>${n} dari 30 bintang, tabungan ${rp(sv.cash)}</p>`:'<p>Pandu mobil mundur sampai pas. Jangan sampai ada yang kabur tanpa bayar.</p>'}<button class="go" id="start">${all?'Lembur!':sv.day?'Lanjut hari '+(sv.day+1):'Mulai jaga'}</button>${sv.day||n?'<div class="row"><button id="cal">Pilih hari</button><button id="wr">Warung</button><button id="pr">Prestasi</button></div>':''}</div>`,false);
- bind('start',()=>intro(sv.day));if($('cal')){bind('cal',days);bind('wr',()=>shopUI(menu));bind('pr',achUI)}fit()}
+ ov(`<h1>Kang Parkir<br>Legend</h1><div class="card">${sv.day||n?`<p><b style="font-size:22px">${pangkat()}</b><br>${n} dari 30 bintang, tabungan ${rp(sv.cash)}</p>`:'<p>Pandu mobil mundur sampai pas. Jangan sampai ada yang kabur tanpa bayar.</p>'}<button class="go" id="start">${all?'Lembur!':sv.day?'Lanjut hari '+(sv.day+1):'Mulai jaga'}</button>${sv.day||n?'<div class="row"><button id="cal">Pilih hari</button><button id="wr">Warung</button><button id="pr">Prestasi</button></div>':''}<div class="row"><button id="pk">Peringkat</button></div></div>`,false);
+ bind('start',()=>intro(sv.day));bind('pk',Papan.buka);if($('cal')){bind('cal',days);bind('wr',()=>shopUI(menu));bind('pr',achUI)}fit()}
 function achUI(){ov(`<div class="card"><h2>Prestasi</h2><p>${AC.filter(a=>sv.ac[a[0]]).length} dari ${AC.length} terbuka</p><div class="ach">${AC.map(a=>`<div class="${sv.ac[a[0]]?'y':''}"><b>${a[1]}</b>${a[2]}</div>`).join('')}</div><button class="go" id="bk">Kembali</button></div>`);bind('bk',menu)}
 function days(){ov(`<div class="card"><h2>Pilih hari</h2><div class="cal">${DAYS.map((d,i)=>`<button data-d="${i}" ${i>sv.day?'disabled':''} aria-label="Hari ${i+1}, ${d.n}">${i+1}${stars(i)}</button>`).join('')}</div>${sv.day>=DAYS.length?`<button class="go" id="lb">Lembur, rekor ${sv.rec} mobil</button>`:'<p>Tamatkan hari 10 buat buka mode lembur.</p>'}<br><button class="alt" id="bk">Kembali</button></div>`);
  document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{au();intro(+b.dataset.d)});if($('lb'))bind('lb',()=>intro(DAYS.length));bind('bk',menu)}
@@ -221,7 +303,7 @@ function crash(w){const c=G.car;if(G.ban>0){G.ban--;S.crash();c.say='Untung ada 
 function endDay(){const D=G.D,d=G.day,ok=G.money>=D.tgt,m=ok?1|(G.hits?0:2)|((D.motor?!G.miss:G.perf>1)?4:0):0,last=d==DAYS.length-1,jg=G.mod.tan&&!G.hits?15000:0,gain=(ok?G.money-D.tgt:0)+jg;G.mode='end';$('dt').textContent='Peluit panjang. Waktunya setoran.';sv.best=Math.max(sv.best,G.money);sv.cash+=gain;if(ok){sv.day=Math.max(sv.day,d+1);sv.stars[d]=(sv.stars[d]||0)|m}save();ok?S.win():S.bad();
  ov(`<div class="card"><h2>${ok?(last?'Resmi jadi legend!':'Setoran aman'):'Setoran kurang'}</h2>${ok?`<div class="big st">${[0,1,2].map(i=>`<i class="${m>>i&1?'y':''}"></i>`).join('')}</div>${last?'<p>Sepuluh hari beres. Mode lembur sekarang terbuka.</p>':''}`:'<p>Kurang '+rp(D.tgt-G.money)+'. Besok coba lagi, ya.</p>'}<ul class="cek">${goals(m,D)}</ul><dl><dt>Pendapatan</dt><dd>${rp(G.money)}</dd><dt>Parkir pas banget</dt><dd>${G.perf} dari ${D.cars.length}</dd>${jg?`<dt>Bonus Bang Jago</dt><dd>${rp(jg)}</dd>`:''}${ok||jg?`<dt>Masuk tabungan</dt><dd>${rp(gain)}</dd>`:''}</dl><button class="go" id="ok">${ok?(last?'Ke menu':'Hari berikutnya'):'Ulang hari ini'}</button><div class="row"><button id="wr">Warung</button><button id="mn">Menu</button></div></div>`);
  const go=()=>ok?(last?menu():intro(d+1)):intro(d);bind('ok',go);bind('wr',()=>shopUI(go));bind('mn',menu)}
-function fired(){G.mode='end';S.bad();if(G.D.end){const n=G.idx-G.hits,nr=n>sv.rec;sv.rec=Math.max(sv.rec,n);sv.cash+=Math.round(G.money/2);save();ov(`<div class="card"><h2>${nr?'Rekor baru!':'Lembur selesai'}</h2><dl><dt>Mobil terparkir</dt><dd>${n}</dd><dt>Rekor</dt><dd>${sv.rec}</dd><dt>Masuk tabungan</dt><dd>${rp(Math.round(G.money/2))}</dd></dl><button class="go" id="ok">Lembur lagi</button><div class="row"><button id="wr">Warung</button><button id="mn">Menu</button></div></div>`);bind('ok',()=>intro(DAYS.length));bind('wr',()=>shopUI(menu));bind('mn',menu);return}ov(`<div class="card"><h2>Peluit disita!</h2><p>Tiga mobil lecet dalam sehari. Pak RT turun tangan.</p><button class="go" id="ok">Ulang hari ini</button><br><button class="alt" id="mn">Ke menu</button></div>`);bind('ok',()=>intro(G.day));bind('mn',menu)}
+function fired(){G.mode='end';S.bad();if(G.D.end){const n=G.idx-G.hits,nr=n>sv.rec;sv.rec=Math.max(sv.rec,n);sv.cash+=Math.round(G.money/2);save();ov(`<div class="card"><h2>${nr?'Rekor baru!':'Lembur selesai'}</h2><dl><dt>Mobil terparkir</dt><dd>${n}</dd><dt>Rekor</dt><dd>${sv.rec}</dd><dt>Masuk tabungan</dt><dd>${rp(Math.round(G.money/2))}</dd></dl><button class="go" id="ok">Lembur lagi</button><div class="row"><button id="wr">Warung</button><button id="mn">Menu</button></div></div>`);bind('ok',()=>intro(DAYS.length));bind('wr',()=>shopUI(menu));bind('mn',menu);$('ctl').hidden=true;Papan.skor($('ok'),n);return}ov(`<div class="card"><h2>Peluit disita!</h2><p>Tiga mobil lecet dalam sehari. Pak RT turun tangan.</p><button class="go" id="ok">Ulang hari ini</button><br><button class="alt" id="mn">Ke menu</button></div>`);bind('ok',()=>intro(G.day));bind('mn',menu)}
 function pause(){if(G.mode!='play')return;G.mode='pause';K.L=K.R=0;ov('<div class="card"><h2>Ngopi dulu</h2><p>Keyboard: panah kiri dan kanan, spasi buat HOP, P buat PRIIIT.</p><button class="go" id="ok">Lanjut jaga</button><br><button class="alt" id="mn">Ke menu</button></div>');bind('ok',()=>{$('ov').hidden=true;G.mode='play'});bind('mn',menu)}
 function hud(){const D=G.D;$('hday').textContent=D.end?'Lembur':'Hari '+(G.day+1);$('htgt').textContent=D.end?'Bebas':rp(D.tgt);$('hleft').textContent=D.end?'Mobil '+(G.idx+1):`Mobil ${Math.min(G.idx+(G.car?1:0),D.cars.length)}/${D.cars.length}`;$('hp').innerHTML=Array.from({length:Math.max(3,G.hp)},(_,i)=>i).map(i=>`<i class="${i<G.hp?'':'x'}"></i>`).join('')}
 /* ---------- UPDATE ---------- */
