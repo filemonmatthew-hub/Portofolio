@@ -23,6 +23,7 @@ const EXTRAS: Record<string, Extra> = {
   "loan-eligibility-classification": { facts: [["Random Forest", "main focus"], ["Zenodo", "dataset"]], words: "machine learning" },
   "concurrent-vs-parallel-ai-workloads": { facts: [["Tesla T4", "GPU"], ["7", "waste classes"], ["ResNet18", "model"]], words: "computer vision machine learning python" },
   "music-recommendation-markov-chain": { facts: [["IEEE", "research paper"], ["PKM-KC", "project"]], words: "machine learning" },
+  "music-bar": { facts: [["42 KB", "download"], ["3", "wave layers"], ["0", "audio recorded or sent"]], words: "windows desktop music visualizer c#" },
   verity: { facts: [["91%", "of 140 test scams caught"], ["256 KB", "model"], ["0", "internet permission"]], words: "machine learning", community: true },
   "planet-of-the-aves": { facts: [["3D", "visualization"], ["Figma", "prototype"]], words: "figma", community: true },
   airvue: { facts: [["App + gadget", "concept"], ["Figma", "prototype"]], words: "figma", community: true },
@@ -32,7 +33,7 @@ const EXTRAS: Record<string, Extra> = {
 
 // Small demos live in public/home/demos.js; the hero card holds the other four.
 export const HAS_DEMO = new Set([
-  "kang-parkir", "warung-madura", "awas-ketipu", "tabbit", "nibble",
+  "music-bar", "kang-parkir", "warung-madura", "awas-ketipu", "tabbit", "nibble",
   "music-recommendation-markov-chain", "smart-waste-sorter",
   "waste-classification-convnext-tiny", "last-sorter", "verity", "smart-fan-iot-arduino",
 ]);
@@ -58,7 +59,7 @@ export function toShowcase(projects: Project[]) {
       com: Boolean(x.community), pos: x.pos ?? "50% 0", try: HAS_DEMO.has(p.slug),
       img: cover(p.image_url, 640), full: cover(p.image_url, 1200),
       play: text.play?.startsWith(SITE_URL) ? text.play.slice(SITE_URL.length) : text.play,
-      apk: text.apk, demo: web(p.demo_url), repo: web(p.repo_url),
+      apk: text.apk, win: text.win, demo: web(p.demo_url), repo: web(p.repo_url),
     };
   });
 }

@@ -23,6 +23,7 @@ export function splitDescription(description: string) {
     paragraphs,
     links,
     play: links.find((l) => /\/games\/[\w-]+\.html/.test(l.url))?.url ?? null,
+    win: links.find((l) => /github\.com\/[^/]+\/[^/]+\/releases\//.test(l.url) && /windows/i.test(l.label))?.url ?? null,
     apk: links.find((l) => l.url.endsWith(".apk"))?.url ?? null,
   };
 }

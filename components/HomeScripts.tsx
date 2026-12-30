@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-const FILES = ["project-art.js", "demos.js", "last-sorter-art.js", "app.js"];
+const FILES = ["project-art.js", "music-art.js", "demos.js", "last-sorter-art.js", "app.js"];
 
 // Starts the plain scripts of the home page, in order, once per page load.
 export default function HomeScripts() {

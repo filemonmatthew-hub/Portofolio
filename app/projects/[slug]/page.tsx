@@ -82,7 +82,7 @@ export default async function ProjectPage({
             <a href={project.repo_url} data-track="source_code" data-slug={project.slug} target="_blank" rel="noreferrer" className={plain}><GithubIcon className="h-4 w-4" /> {project.repo_url.includes("github.com") ? "Source code" : "Project files"}</a>
           )}
           {others.map((l) => (
-            <a key={l.url} href={l.url} target="_blank" rel="noreferrer" className={plain}>{l.label}</a>
+            <a key={l.url} href={l.url} data-track={l.url === text.win ? "windows_app" : undefined} data-slug={project.slug} target="_blank" rel="noreferrer" className={plain}>{l.label}</a>
           ))}
         </div>
 

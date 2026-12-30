@@ -212,5 +212,56 @@ function sorter(el, { beep, win }) {
   });
   return () => T.forEach(clearTimeout);
 }
-return { 'kang-parkir': parkir, 'warung-madura': warung, 'awas-ketipu': awas, tabbit, nibble, 'music-recommendation-markov-chain': markov, 'smart-waste-sorter': sorter };
+// ---------- Music Bar: the wave on the bottom screen edge, driven by the song of this site ----------
+function musicbar(el, { beep, win }) {
+  const ART = [['Sunset', ['#ff7a3c', '#ffc53d', '#e0397a']], ['Lagoon', ['#1fb6ff', '#2ee6a6', '#6b5bff']], ['Orchid', ['#c04dff', '#ff5fa8', '#4d6bff']]], SIZE = ['Line', 'Thin', 'Medium', 'Tall'];
+  const SAY = { idle: 'Press play. The wave follows the sound you hear.', play: 'Now type in the note, or point at the bottom edge.', type: 'Calm mode: you are typing, so the wave ducks.', edge: 'Taskbar up: the line rides on it and the card opens.', vol: 'The line shows the volume.', timer: 'Focus timer: the line shrinks until time is up.', done: 'Time is up: the line pulses amber.', low: 'Battery low: both ends turn red.', down: 'Something is downloading: a light runs along the line.', got: 'Download finished: the line turns green.', event: 'Calendar: violet means something starts within 10 minutes.', mic: 'Red dot: an app is using the microphone.' };
+  el.innerHTML = `<div class="mbd"><label class="mbn"><span>Notes</span><textarea rows="3" spellcheck="false" aria-label="Type here to see calm mode" placeholder="Type here and watch the wave"></textarea></label>
+    <div class="mbc" aria-hidden="true"><canvas width="160" height="160"></canvas><div><b>Warm Spot</b><span>Song of this site</span></div><p><b class="bt"></b><span class="vl"></span></p><em></em></div><div class="mbt" aria-hidden="true"><i></i><i></i><i></i><i></i><time></time></div><canvas class="mbw" aria-hidden="true"></canvas><button class="mbe" aria-label="Show the taskbar and the card"></button></div>
+    <p class="mbs" aria-live="polite"></p><div class="mbp"><button class="btn main">Play the song</button>${ART.map((a, i) => `<button class="mba" data-a="${i}" aria-pressed="${!i}" aria-label="Cover art ${a[0]}"><canvas width="160" height="160"></canvas></button>`).join('')}</div>
+    <div class="chips mbh" role="group" aria-label="Wave height">${SIZE.map((s, i) => `<button data-h="${i}" aria-pressed="${i === 3}">${s}</button>`).join('')}</div>
+    <div class="chips mbh" role="group" aria-label="What the line can show"><button data-l="dn">Quieter</button><button data-l="up">Louder</button><button data-l="timer">10 s timer</button><button data-l="down">Download</button><button data-l="event">Next event</button><button data-l="low" aria-pressed="false">Low battery</button><button data-l="mic" aria-pressed="false">Mic in use</button></div>
+    <small>The wave and line are ported from the app's own code. The real one is a Windows app in Indonesian and sits on top of everything you open.</small>`;
+  const cv = q('.mbw', el), K = musicKit(cv), S = K.S, desk = q('.mbd', el), site = document.querySelector('#song'), go = q('.mbp .btn', el), buf = new Float32Array(2048);
+  let ac, an, gn, au, playing = false, vol = .6, volAt = -9, typeAt = -9, near = false, latch = false, since = 0, over = 0, tEnd = 0, doneAt = -99, downAt = -99, evAt = -99, low = false, mic = false, last = 'low', said = '', gone = false;
+  const now = () => performance.now() / 1000;
+  const paintArt = (c, col) => { const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 160); g.addColorStop(0, col[2]); g.addColorStop(1, col[0]); x.fillStyle = g; x.fillRect(0, 0, 160, 160); x.fillStyle = col[1]; x.beginPath(); x.arc(80, 78, 40, 0, 7); x.fill(); x.fillStyle = col[2]; for (let i = 0; i < 4; i++) x.fillRect(0, 84 + i * 19, 160, 4 + i * 4); return x };
+  function art(i) { const x = paintArt(q('.mbc canvas', el), ART[i][1]); S.target = musicKit.extract(x.getImageData(0, 0, 160, 160).data, 160, 160); qa('[data-a]', el).forEach((b, j) => b.setAttribute('aria-pressed', i === j)) }
+  qa('.mba', el).forEach((b, i) => { paintArt(q('canvas', b), ART[i][1]); b.onclick = () => { art(i); beep(560 + i * 90, .06) } }); art(0); S.pal = S.target.map(c => [...c]);
+  // The demo plays the song itself so it can read the sound; the site's own player waits meanwhile.
+  const hush = () => { if (playing) site.pause() }; site?.addEventListener('play', hush);
+  function play() {
+    if (!au) { au = new Audio('/audio/warm-spot.mp3'); au.loop = true; ac = new AudioContext(); an = ac.createAnalyser(); an.fftSize = 2048; gn = ac.createGain(); gn.gain.value = vol * .6; ac.createMediaElementSource(au).connect(an).connect(gn).connect(ac.destination); if (site) au.currentTime = site.currentTime || 0 }
+    ac.resume(); au.play().then(() => { if (gone) return au.pause(); playing = true; site?.pause(); go.textContent = 'Pause'; win() }).catch(() => { go.textContent = 'Play the song' });
+  }
+  function pause() { playing = false; au?.pause(); go.textContent = 'Play the song' }
+  go.onclick = () => playing ? pause() : play(); if (site && !site.paused) play();
+  const hid = () => { if (playing) document.hidden ? au.pause() : au.play().catch(() => {}) }; document.addEventListener('visibilitychange', hid);
+  q('textarea', el).oninput = () => typeAt = now();
+  qa('[data-h]', el).forEach(b => b.onclick = () => { S.size = +b.dataset.h; qa('[data-h]', el).forEach(x => x.setAttribute('aria-pressed', x === b)); beep(480 + S.size * 80, .06) });
+  const L = { dn: () => setVol(-.1), up: () => setVol(.1), timer: () => { tEnd = now() + 10; doneAt = -99 }, down: () => downAt = now(), event: () => evAt = now(), low: () => { low = !low; last = 'low' }, mic: () => { mic = !mic; last = 'mic' } };
+  function setVol(d) { vol = Math.max(0, Math.min(1, vol + d)); volAt = now(); if (gn) gn.gain.value = vol * .6 }
+  qa('[data-l]', el).forEach(b => b.onclick = () => { L[b.dataset.l](); if (b.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed', b.dataset.l === 'low' ? low : mic); if (!'dnup'.includes(b.dataset.l)) beep(640, .06); win() });
+  // The bottom edge: 40 px on the way in, 65 px on the way out, and the open card counts too.
+  desk.onpointermove = e => { if (e.pointerType !== 'mouse') return; const r = desk.getBoundingClientRect(), y = r.bottom - e.clientY; near = y < (near ? 65 : 40) || since && now() - since > .25 && !!e.target.closest('.mbc') };
+  desk.onpointerleave = e => { if (e.pointerType === 'mouse') near = false };
+  desk.onpointerdown = e => { if (e.pointerType !== 'mouse' && !e.target.closest('.mbe')) latch = false };
+  let how = 'mouse'; q('.mbe', el).onpointerup = e => how = e.pointerType; q('.mbe', el).onclick = e => { if (e.detail && how === 'mouse') return; latch = !latch };
+  const tick = loop(dt => {
+    const t = now(), k = Math.min(2, devicePixelRatio || 1), w = Math.round(desk.clientWidth * k), h = Math.round(90 * k); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h }
+    if (an) an.getFloatTimeDomainData(buf); const up = near || latch, typed = t - typeAt < 1.2; if (up) { since ||= t; over = t } else if (t - over > .09) since = 0;
+    K.step(dt, buf, ac?.sampleRate || 48000, playing, typed || up, up); desk.style.setProperty('--up', S.reach); desk.classList.toggle('mbopen', !!since && t - since > .25);
+    if (tEnd && t >= tEnd) { tEnd = 0; doneAt = t; beep(880, .25) }
+    const st = { prog: au && au.duration ? au.currentTime / au.duration : -1, low, mic }, dl = t - downAt; let s = playing ? 'play' : 'idle';
+    if (last === 'mic' ? mic : low) s = last; else if (mic || low) s = mic ? 'mic' : 'low'; if (up) s = 'edge'; if (typed) s = 'type';
+    if (dl < 4) { st.sweep = true; s = 'down' }
+    if (t - volAt < 1.5) { st.len = vol; st.strength = 1; st.sweep = false; s = 'vol' } else if (t - doneAt < 6) { st.solid = [255, 190, 70]; st.strength = .55 + .45 * Math.sin(t * 7); st.sweep = false; s = 'done' } else if (tEnd) { st.len = (tEnd - t) / 10; st.solid = [255, 190, 70]; st.strength = .95; s = 'timer' }
+    else if (t - evAt < 5) { st.solid = [190, 140, 255]; st.strength = .65 + .35 * Math.sin(t * 2.5); s = 'event' } else if (dl >= 4 && dl < 7) { st.solid = [80, 225, 130]; st.strength = .9; s = 'got' }
+    K.draw(k * 1.5, st); // drawn 1.5 times larger, since this desktop is a miniature
+    if (s !== said) { said = s; q('.mbs', el).textContent = SAY[s] }
+    q('.bt', el).textContent = low ? '18%' : '82%'; q('.bt', el).classList.toggle('lw', low); q('.vl', el).textContent = `vol ${Math.round(vol * 100)}%`; q('.mbc em', el).textContent = tEnd ? `Focus, 0:${String(Math.ceil(tEnd - t)).padStart(2, '0')} left` : 'Focus timer: 15, 25 or 50 minutes'; q('time', el).textContent = new Date().toTimeString().slice(0, 5);
+  });
+  return () => { gone = true; playing = false; tick(); au?.pause(); ac?.close(); site?.removeEventListener('play', hush); document.removeEventListener('visibilitychange', hid) };
+}
+return { 'music-bar': musicbar, 'kang-parkir': parkir, 'warung-madura': warung, 'awas-ketipu': awas, tabbit, nibble, 'music-recommendation-markov-chain': markov, 'smart-waste-sorter': sorter };
 })();

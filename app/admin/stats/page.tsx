@@ -19,6 +19,7 @@ const LABELS: Record<string, string> = {
   play_here: "Played inside the window",
   play_full: "Play full screen",
   android_app: "Android app",
+  windows_app: "Windows download",
 };
 
 type Ev = { type: string; slug: string | null; label: string | null; created_at: string };

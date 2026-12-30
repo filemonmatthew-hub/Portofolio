@@ -278,7 +278,7 @@ function show(s, scroll) {
 $$('#cats [data-c]').forEach(b => b.onclick = () => { show({ cat: b.dataset.c }); beep(480) }); $('#trycat').onclick = () => { show({ pick: TRY }); beep(640) };
 $('#q').oninput = e => { state.q = e.target.value; state.cat = 'All'; state.pick = null; paint() };
 
-const SKILLS = ['Python', 'PyTorch', 'Machine Learning', 'Computer Vision', 'Google Colab', 'Arduino', 'JavaScript', 'Next.js', 'Three.js', 'WebGL', 'Supabase', 'Android', 'Figma'];
+const SKILLS = ['Python', 'PyTorch', 'Machine Learning', 'Computer Vision', 'Google Colab', 'Arduino', 'JavaScript', 'Next.js', 'Three.js', 'WebGL', 'Supabase', 'Android', 'C#', 'Figma'];
 const has = k => p => p.tech.includes(k) || (p.k || '').includes(k.toLowerCase());
 const skill = hide => SKILLS.map(k => `<button data-k="${k}"${hide ? ' tabindex="-1" aria-hidden="true"' : ''}>${k}<sup>${PROJECTS.filter(has(k)).length}</sup></button>`).join('');
 $('#marq').innerHTML = skill() + skill(true);
@@ -290,7 +290,7 @@ const com = { label: 'Community impact', test: p => p.com };
 const FOCUS = [
   ['AI & ML', 'Training and comparing vision models such as ConvNeXt-Tiny, EfficientNet and Swin, and measuring speed and memory for real.', { cat: 'AI / ML' }, ['music-recommendation-markov-chain', 'concurrent-vs-parallel-ai-workloads', 'waste-classification-convnext-tiny']],
   ['IoT & Embedded', 'Connecting cameras, microcontrollers and displays into devices that react to the physical world.', { cat: 'IoT' }, ['smart-fan-iot-arduino', 'smart-waste-sorter']],
-  ['Apps & Games', 'Browser games with online leaderboards, plus web and mobile apps built with Next.js and Supabase.', { pick: { label: 'Apps & Games', test: p => /Games|Web|Mobile/.test(p.c) } }, ['nibble', 'kang-parkir', 'last-sorter']],
+  ['Apps & Games', 'Browser games with online leaderboards, plus web, mobile and desktop apps built with Next.js, Supabase and C#.', { pick: { label: 'Apps & Games', test: p => /Games|Web|Mobile|Desktop/.test(p.c) } }, ['nibble', 'kang-parkir', 'last-sorter']],
   ['Community impact', 'Drawn to waste sorting, scam awareness, education and healthcare: problems people actually have.', { pick: com }, ['airvue', 'planet-of-the-aves', 'awas-ketipu']]];
 $('#focus').innerHTML = FOCUS.map(([h, p, s, im]) => `<button><div class="fan">${im.filter(pic).map(i => `<img src="${pic(i)}" alt="" loading="lazy">`).join('')}</div><h3>${esc(h)}</h3><p>${esc(p)}</p><span>See ${PROJECTS.filter(x => s.cat ? x.c === s.cat : s.pick.test(x)).length} projects</span></button>`).join('');
 $$('#focus button').forEach((b, i) => b.onclick = () => show(FOCUS[i][2], true));
@@ -318,7 +318,7 @@ function fill() {
   $('#dbody').innerHTML = `<div>${views.length ? `<div id="sw" role="group" aria-label="View">${views.map(v => `<button data-v="${v[0]}">${v[1]}</button>`).join('')}</div>` : ''}<div id="side"></div></div><div>
     <p class="kind">${esc(p.c)}${p.st ? ', ' + esc(p.st.toLowerCase()) : ''}</p><h2 id="dt">${esc(p.t)}</h2><p class="d">${esc(p.d[0] || p.tag)}</p>${p.d.length > 1 ? `<div id="rest" hidden>${p.d.slice(1).map(x => `<p class="d">${esc(x)}</p>`).join('')}</div><button id="more">Read more</button>` : ''}
     <div class="facts">${p.f.map(f => `<div><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join('')}</div>
-    <div class="row">${hero ? `<button class="btn main" id="jump" data-n="${HERO[p.s]}">Try the mini version</button>` : ''}${link(p.play, 'Play full screen', 'play_full', !hero)}${link(p.demo, p.play && p.demo && p.demo.includes('itch.io') ? 'itch.io page' : 'Live demo', 'live_demo', !hero && !p.play)}${link(p.apk, 'Android app', 'android_app')}${link(p.repo, host, 'source_code')}</div>
+    <div class="row">${hero ? `<button class="btn main" id="jump" data-n="${HERO[p.s]}">Try the mini version</button>` : ''}${link(p.play, 'Play full screen', 'play_full', !hero)}${link(p.demo, p.play && p.demo && p.demo.includes('itch.io') ? 'itch.io page' : 'Live demo', 'live_demo', !hero && !p.play)}${link(p.win, 'Download for Windows', 'windows_app', true)}${link(p.apk, 'Android app', 'android_app')}${link(p.repo, host, 'source_code')}</div>
     <h3>Built with</h3><div class="chips" id="tech">${p.tech.map(t => `<button data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div><p class="page"><a href="/projects/${esc(p.s)}">Open as a page</a></p></div>`;
   side(p.s, demo ? 'demo' : 'pic'); $$('#sw button').forEach(b => b.onclick = () => side(p.s, b.dataset.v));
   const more = $('#more'); if (more) more.onclick = () => { $('#rest').hidden = false; more.remove() };
@@ -371,8 +371,8 @@ if (!calm) $$('[data-n]').forEach(b => { const n = +b.dataset.n, t0 = performanc
 
 // ---------- skill map: drag any circle, everything it touches follows ----------
 {
-  const box = $('#map'), net = $('#net'), x = net.getContext('2d'), HUE = { Games: '#fb923c', Web: '#38bdf8', 'AI / ML': '#a78bfa', Mobile: '#f472b6', IoT: '#34d399' };
-  const N = [], E = [], KEYS = ['Python', 'Machine Learning', 'Computer Vision', 'Google Colab', 'Arduino', 'JavaScript', 'Web Audio', 'Supabase', 'Android', 'Vercel', 'Figma'];
+  const box = $('#map'), net = $('#net'), x = net.getContext('2d'), HUE = { Games: '#fb923c', Web: '#38bdf8', 'AI / ML': '#a78bfa', Mobile: '#f472b6', IoT: '#34d399', Desktop: '#facc15' };
+  const N = [], E = [], KEYS = ['Python', 'Machine Learning', 'Computer Vision', 'Google Colab', 'Arduino', 'JavaScript', 'Web Audio', 'Supabase', 'Android', 'Vercel', 'C#', 'Figma'];
   PROJECTS.forEach(p => N.push({ p, id: p.t, c: HUE[p.c] })); KEYS.forEach(k => N.push({ k, id: k, c: '#22d3ee' }));
   N.forEach((n, i) => { if (n.k) N.forEach((m, j) => { if (m.p && has(n.k)(m.p)) E.push([i, j]) }) });
   const link = N.map((_, i) => new Set(E.flatMap(([a, b]) => a === i ? [b] : b === i ? [a] : [])));
