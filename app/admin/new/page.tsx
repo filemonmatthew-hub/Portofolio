@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import ProjectForm from "@/components/ProjectForm";
+import { getAllProjectsForAdmin } from "@/lib/projects";
 import AdminShell from "@/components/AdminShell";
 
 export default async function NewProjectPage({
@@ -9,14 +10,14 @@ export default async function NewProjectPage({
   searchParams: Promise<{ error?: string }>;
 }) {
   const { error } = await searchParams;
+  const categories = [...new Set((await getAllProjectsForAdmin()).map((p) => p.category))];
   return (
     <AdminShell
-      active="projects"
+      active="new"
       title="New project"
-      subtitle="Fill in the details. You can change everything later."
-      narrow
+      subtitle="You can change everything later."
       actions={
-        <Link href="/admin" className="inline-flex items-center gap-2 text-sm text-muted hover:text-white">
+        <Link href="/admin" className="inline-flex items-center gap-2 min-h-11 text-white/65 hover:text-white">
           <ArrowLeft className="h-4 w-4" /> Back to projects
         </Link>
       }
@@ -24,7 +25,7 @@ export default async function NewProjectPage({
       {error && (
         <p className="mb-6 rounded-xl border border-red-500/30 bg-red-500/10 p-3.5 text-sm text-red-300">{error}</p>
       )}
-      <ProjectForm />
+      <ProjectForm categories={categories} />
     </AdminShell>
   );
 }

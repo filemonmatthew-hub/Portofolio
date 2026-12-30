@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase-browser";
 
 // Counts visits and clicks without cookies or names. The database only keeps a salted one-day hash of the IP to cap spam.
 // - one "visit" per browser per day
-// - one "project_view" each time a project page opens
+// - one "project_view" each time a project page or window opens
 // - one "click" for every element that carries data-track="label" (and optional data-slug)
 // Open the site once with ?notrack=1 to stop counting your own visits in that browser.
 
@@ -63,8 +63,18 @@ export default function Tracker() {
       if (!el) return;
       send("click", el.dataset.slug, el.dataset.track);
     }
+    // The home page opens projects and demos in a window, without changing the address.
+    function onHome(e: Event) {
+      if (!enabled()) return;
+      const { type, slug, label } = (e as CustomEvent<{ type: "project_view" | "click"; slug?: string; label?: string }>).detail;
+      send(type, slug, label);
+    }
     document.addEventListener("click", onClick);
-    return () => document.removeEventListener("click", onClick);
+    window.addEventListener("site:track", onHome);
+    return () => {
+      document.removeEventListener("click", onClick);
+      window.removeEventListener("site:track", onHome);
+    };
   }, []);
 
   return null;

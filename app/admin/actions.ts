@@ -86,7 +86,7 @@ export async function saveProject(formData: FormData) {
     sort_order: Number(formData.get("sort_order") ?? 0) || 0,
   };
 
-  if (!row.title || !row.slug) redirect(`/admin/${id || "new"}?error=missing`);
+  if (!row.title || !row.slug) redirect(`/admin/${id || "new"}?error=${encodeURIComponent("Give the project a title with at least one letter or number.")}`);
 
   const { error } = id
     ? await supabase.from("projects").update(row).eq("id", id)
@@ -97,6 +97,18 @@ export async function saveProject(formData: FormData) {
   revalidatePath("/");
   revalidatePath(`/projects/${slug}`);
   redirect("/admin?saved=1");
+}
+
+// Shows or hides a project from the project list. Returns an error message, or null when it worked.
+export async function setPublished(id: string, published: boolean) {
+  const supabase = await requireAdmin();
+  const { data, error } = await supabase.from("projects").update({ published }).eq("id", id).select("slug");
+  if (error) return error.message;
+  if (!data?.length) return "This change was not saved. Reload the page and try again.";
+  revalidatePath("/");
+  revalidatePath(`/projects/${data[0].slug}`);
+  revalidatePath("/admin");
+  return null;
 }
 
 export async function deleteProject(formData: FormData) {

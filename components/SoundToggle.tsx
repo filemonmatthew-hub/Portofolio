@@ -1,12 +1,19 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 
 const TARGET_VOLUME = 0.3;
 const STORAGE_KEY = "portfolio-sound";
 
+// The home page and the admin area do not use this button: home has its own, admin has none.
 export default function SoundToggle() {
+  const path = usePathname();
+  return path === "/" || path.startsWith("/admin") ? null : <SoundButton />;
+}
+
+function SoundButton() {
   const audioRef = useRef<HTMLAudioElement>(null);
   const fadeRef = useRef<number | null>(null);
   const [playing, setPlaying] = useState(false);

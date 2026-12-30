@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { login } from "../actions";
+import SubmitButton from "@/components/SubmitButton";
 import { supabaseConfigured } from "@/lib/supabase-server";
 
 export default async function LoginPage({
@@ -27,26 +27,30 @@ export default async function LoginPage({
           </p>
         ) : (
           <form action={login} className="mt-6 space-y-4">
-            <input name="email" type="email" required placeholder="Email" className="input" />
-            <input name="password" type="password" required placeholder="Password" className="input" />
+            <label className="block text-sm font-medium">
+              Email
+              <input name="email" type="email" required autoComplete="username" className="input mt-1.5 min-h-12 !text-base" />
+            </label>
+            <label className="block text-sm font-medium">
+              Password
+              <input name="password" type="password" required autoComplete="current-password" className="input mt-1.5 min-h-12 !text-base" />
+            </label>
             {error && (
               <p className="rounded-lg bg-red-500/10 p-3 text-sm text-red-300">
                 {error === "1" ? "Wrong email or password." : error}
               </p>
             )}
-            <button className="min-h-11 w-full rounded-2xl bg-gradient-to-r from-accent to-accent2 py-3 font-semibold text-ink transition-transform hover:scale-[1.02]">
-              Sign in
-            </button>
+            <SubmitButton busy="Signing in..." className="w-full">Sign in</SubmitButton>
           </form>
         )}
         {supabaseConfigured && (
-          <p className="mt-4 break-all text-center font-mono text-[11px] text-muted">
+          <p className="mt-4 break-all text-center text-xs text-muted">
             Connected to: {new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!).host}
           </p>
         )}
-        <Link href="/" className="mt-6 block text-center text-sm text-muted hover:text-white">
-          ← Back to site
-        </Link>
+        <a href="/" className="mt-6 block text-center text-sm text-white/65 hover:text-white">
+          Back to the site
+        </a>
       </div>
     </main>
   );

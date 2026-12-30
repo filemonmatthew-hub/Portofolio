@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { gmailComposeUrl } from "@/lib/mail";
 
 export default function Nav({ home = false }: { home?: boolean }) {
@@ -6,9 +5,9 @@ export default function Nav({ home = false }: { home?: boolean }) {
   return (
     <header className="fixed inset-x-0 top-0 z-50 px-4 pt-4">
       <nav className="mx-auto flex h-14 max-w-6xl items-center justify-between rounded-full border border-line bg-panel/75 pl-6 pr-2 backdrop-blur-xl">
-        <Link href="/" className="font-display text-base font-extrabold tracking-tight">
+        <a href="/" className="font-display text-base font-extrabold tracking-tight">
           <span className="text-gradient">Filemon</span> Matthew
-        </Link>
+        </a>
         <div className="flex items-center gap-5 text-sm text-muted">
           <a href={`${prefix}#projects`} className="transition-colors hover:text-white">
             Projects

@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { Plus, Pencil, CheckCircle2, FileEdit, Layers } from "lucide-react";
-import { deleteProject } from "./actions";
+import { Plus } from "lucide-react";
 import { getAllProjectsForAdmin } from "@/lib/projects";
+import { createClient } from "@/lib/supabase-server";
 import { sortByCategorySize } from "@/lib/sort";
+import { cover } from "@/lib/showcase";
 import AdminShell from "@/components/AdminShell";
-import DeleteButton from "@/components/DeleteButton";
+import AdminProjects from "@/components/AdminProjects";
 
 export default async function AdminPage({
   searchParams,
@@ -12,97 +13,42 @@ export default async function AdminPage({
   searchParams: Promise<{ saved?: string; deleted?: string }>;
 }) {
   const { saved, deleted } = await searchParams;
-  const projects = sortByCategorySize(await getAllProjectsForAdmin());
-  const published = projects.filter((p) => p.published).length;
-  const drafts = projects.length - published;
-
-  const tiles = [
-    { icon: Layers, n: projects.length, label: "Total projects" },
-    { icon: CheckCircle2, n: published, label: "Published" },
-    { icon: FileEdit, n: drafts, label: "Drafts" },
-  ];
+  const supabase = await createClient();
+  const since = new Date(Date.now() - 30 * 86400000).toISOString();
+  const [all, { data }] = await Promise.all([
+    getAllProjectsForAdmin(),
+    supabase.from("events").select("type,slug").gte("created_at", since).not("slug", "is", null).order("created_at", { ascending: false }).limit(20000),
+  ]);
+  const views = new Map<string, number>();
+  const clicks = new Map<string, number>();
+  for (const e of (data ?? []) as { type: string; slug: string }[]) {
+    const m = e.type === "project_view" ? views : e.type === "click" ? clicks : null;
+    m?.set(e.slug, (m.get(e.slug) ?? 0) + 1);
+  }
+  const projects = sortByCategorySize(all).map((p) => ({
+    id: p.id, slug: p.slug, title: p.title, tagline: p.tagline, category: p.category, status: p.status,
+    published: p.published, img: cover(p.image_url, 640),
+    views: views.get(p.slug) ?? 0, clicks: clicks.get(p.slug) ?? 0,
+    missing: [!p.image_url && "cover image", !p.tagline && "tagline", !p.description && "description", !p.demo_url && !p.repo_url && "links"].filter((x): x is string => Boolean(x)),
+  }));
 
   return (
     <AdminShell
       active="projects"
       title="Your projects"
-      subtitle="Add, edit or hide the projects shown on your portfolio."
+      subtitle="Opened and click counts cover the last 30 days."
       actions={
-        <Link
-          href="/admin/new"
-          className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-gradient-to-r from-accent to-accent2 px-5 py-2.5 font-semibold text-ink transition-transform hover:scale-105"
-        >
+        <Link href="/admin/new" className="inline-flex min-h-12 items-center gap-2 rounded-2xl bg-gradient-to-r from-accent to-accent2 px-6 font-semibold text-ink transition hover:shadow-[0_12px_40px_-10px_rgba(34,211,238,.6)]">
           <Plus className="h-4 w-4" /> New project
         </Link>
       }
     >
-      {saved && (
-        <p className="mb-6 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-sm text-emerald-300">
-          Project saved. The live site updates within a minute.
+      {(saved || deleted) && (
+        <p role="status" className="mb-6 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-emerald-200">
+          {saved ? "Saved. The site shows it within a minute." : "Project deleted."}
         </p>
       )}
-      {deleted && (
-        <p className="mb-6 rounded-xl border border-red-500/30 bg-red-500/10 p-3.5 text-sm text-red-300">
-          Project deleted.
-        </p>
-      )}
-
-      <div className="mb-8 grid grid-cols-3 gap-3">
-        {tiles.map((t) => (
-          <div key={t.label} className="rounded-2xl border border-line bg-panel/80 p-4 backdrop-blur sm:p-5">
-            <t.icon className="h-5 w-5 text-accent" />
-            <p className="mt-3 font-display text-3xl font-extrabold">{t.n}</p>
-            <p className="text-sm text-muted">{t.label}</p>
-          </div>
-        ))}
-      </div>
-
-      <ul className="space-y-3">
-        {projects.map((p) => (
-          <li
-            key={p.id}
-            className="flex items-center gap-4 rounded-2xl border border-line bg-panel/80 p-3 pr-4 backdrop-blur transition-colors hover:border-accent/50"
-          >
-            <div className="h-16 w-24 shrink-0 overflow-hidden rounded-xl bg-gradient-to-br from-accent/40 to-accent2/30">
-              {p.image_url && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={p.image_url} alt="" className="h-full w-full object-cover" />
-              )}
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="truncate font-semibold">{p.title}</p>
-              <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
-                <span className="rounded-full bg-accent/20 px-2.5 py-1 text-accent">{p.category}</span>
-                <span className="rounded-full border border-line px-2.5 py-1 text-muted">{p.status}</span>
-                {!p.published && (
-                  <span className="rounded-full bg-amber-500/15 px-2.5 py-1 text-amber-300">Draft</span>
-                )}
-                {p.featured && (
-                  <span className="rounded-full bg-accent2/15 px-2.5 py-1 text-accent2">Featured</span>
-                )}
-              </div>
-            </div>
-            <div className="flex shrink-0 items-center gap-2">
-              <Link
-                href={`/admin/${p.id}`}
-                className="inline-flex items-center gap-2 rounded-xl border border-line px-3.5 py-2.5 text-sm transition-colors hover:border-accent"
-              >
-                <Pencil className="h-4 w-4" />
-                <span className="hidden sm:inline">Edit</span>
-              </Link>
-              <form action={deleteProject}>
-                <input type="hidden" name="id" value={p.id} />
-                <DeleteButton title={p.title} />
-              </form>
-            </div>
-          </li>
-        ))}
-        {projects.length === 0 && (
-          <li className="rounded-2xl border border-dashed border-line p-12 text-center text-muted">
-            No projects in the database yet. Click &quot;New project&quot; to add your first one.
-          </li>
-        )}
-      </ul>
+      <AdminProjects projects={projects} />
     </AdminShell>
   );
 }

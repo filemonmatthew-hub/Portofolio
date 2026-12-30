@@ -29,8 +29,12 @@ async function shrink(file: File): Promise<{ blob: Blob; ext: string; type: stri
   return keep(file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg");
 }
 
-export default function ImageUpload({ defaultValue }: { defaultValue?: string | null }) {
-  const [url, setUrl] = useState(defaultValue ?? "");
+export default function ImageUpload({ defaultValue, onChange }: { defaultValue?: string | null; onChange?: (url: string) => void }) {
+  const [url, setValue] = useState(defaultValue ?? "");
+  const setUrl = (v: string) => {
+    setValue(v);
+    onChange?.(v);
+  };
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -120,6 +124,7 @@ export default function ImageUpload({ defaultValue }: { defaultValue?: string | 
             accept="image/png,image/jpeg,image/webp,image/gif"
             onChange={onPick}
             className="hidden"
+            aria-label="Cover image file"
           />
 
           <input

@@ -1,4 +1,4 @@
-import { Eye, MousePointerClick, Users, FolderOpen } from "lucide-react";
+import VisitorChart from "@/components/VisitorChart";
 import AdminShell from "@/components/AdminShell";
 import { createClient } from "@/lib/supabase-server";
 import { getAllProjectsForAdmin } from "@/lib/projects";
@@ -8,12 +8,17 @@ const LABELS: Record<string, string> = {
   live_demo: "Live demo",
   source_code: "Source code",
   email_nav: "Email (top bar)",
-  email_footer: "Email (contact)",
+  email_footer: "Write in Gmail (contact)",
   copy_email: "Copy email",
   github_hero: "GitHub (top)",
   github_footer: "GitHub (contact)",
   linkedin_hero: "LinkedIn (top)",
   linkedin_footer: "LinkedIn (contact)",
+  hire_me: "Hire me (top bar)",
+  try_demo: "Tried a mini demo",
+  play_here: "Played inside the window",
+  play_full: "Play full screen",
+  android_app: "Android app",
 };
 
 type Ev = { type: string; slug: string | null; label: string | null; created_at: string };
@@ -59,16 +64,15 @@ export default async function StatsPage() {
   const events = (data ?? []) as Ev[];
   const titleOf = (slug: string) => projects.find((p) => p.slug === slug)?.title ?? slug;
 
-  const today = dayKey(new Date());
   const days: string[] = [];
-  for (let i = 13; i >= 0; i--) days.push(dayKey(new Date(Date.now() - i * 86400000)));
+  for (let i = 29; i >= 0; i--) days.push(dayKey(new Date(Date.now() - i * 86400000)));
 
-  const visits = events.filter((e) => e.type === "visit");
   const perDay = new Map<string, number>();
-  visits.forEach((e) => perDay.set(dayKey(e.created_at), (perDay.get(dayKey(e.created_at)) ?? 0) + 1));
-  const last7 = new Set(days.slice(-7));
-  const visits7 = visits.filter((e) => last7.has(dayKey(e.created_at))).length;
-  const visitsToday = perDay.get(today) ?? 0;
+  events.filter((e) => e.type === "visit").forEach((e) => perDay.set(dayKey(e.created_at), (perDay.get(dayKey(e.created_at)) ?? 0) + 1));
+  const visitors = days.map((day) => ({ day, n: perDay.get(day) ?? 0 }));
+  const lastDays = (from: number, to = 30) => visitors.slice(from, to).reduce((a, d) => a + d.n, 0);
+  const visits7 = lastDays(23);
+  const before7 = lastDays(16, 23);
 
   const views = events.filter((e) => e.type === "project_view");
   const clicks = events.filter((e) => e.type === "click");
@@ -84,88 +88,46 @@ export default async function StatsPage() {
 
   const topViews = count(views, (e) => e.slug).map((r) => ({ name: titleOf(r.name), n: r.n })).slice(0, 10);
   const demoClicks = count(
-    clicks.filter((e) => e.label === "live_demo" || e.label === "source_code"),
-    (e) => (e.slug ? `${titleOf(e.slug)} · ${LABELS[e.label ?? ""] ?? e.label}` : null),
+    clicks.filter((e) => e.slug),
+    (e) => (e.slug ? `${titleOf(e.slug)}, ${LABELS[e.label ?? ""] ?? e.label}` : null),
   ).slice(0, 10);
   const buttons = count(clicks, (e) => e.label).map((r) => ({ name: LABELS[r.name] ?? r.name, n: r.n }));
 
-  const maxDay = Math.max(1, ...days.map((d) => perDay.get(d) ?? 0));
-
   const tiles = [
-    { icon: Users, n: visitsToday, label: "Visitors today" },
-    { icon: Eye, n: visits7, label: "Visitors, last 7 days" },
-    { icon: FolderOpen, n: views.length, label: "Project page views, 30 days" },
-    { icon: MousePointerClick, n: clicks.length, label: "Button clicks, 30 days" },
+    { n: visitors[29].n, label: "visitors today" },
+    { n: visits7, label: "visitors in 7 days", note: before7 ? `${visits7 >= before7 ? "+" : ""}${visits7 - before7} from the week before` : undefined },
+    { n: views.length, label: "projects opened in 30 days" },
+    { n: clicks.length, label: "button clicks in 30 days" },
   ];
+  const panel = "rounded-2xl border border-line bg-panel/80 p-5 sm:p-7";
+  const heading = "mb-5 font-display text-xl font-extrabold tracking-tight";
 
   return (
-    <AdminShell
-      active="stats"
-      title="Statistics"
-      subtitle="Last 30 days. A visitor is counted once per browser per day, in Jakarta time."
-    >
+    <AdminShell active="stats" title="Statistics" subtitle="A visitor is counted once per browser per day, in Jakarta time.">
       {error && (
         <p className="mb-6 rounded-xl border border-red-500/30 bg-red-500/10 p-3.5 text-sm text-red-300">
           Could not read the statistics: {error.message}
         </p>
       )}
-
-      <div className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
         {tiles.map((t) => (
-          <div key={t.label} className="rounded-2xl border border-line bg-panel/80 p-5 backdrop-blur">
-            <t.icon className="h-5 w-5 text-accent" />
-            <p className="mt-3 font-display text-3xl font-extrabold">{t.n}</p>
-            <p className="text-sm text-muted">{t.label}</p>
+          <div key={t.label} className="rounded-2xl border border-line bg-panel/80 p-5">
+            <p className="text-gradient inline-block font-display text-4xl font-extrabold tabular-nums">{t.n}</p>
+            <p className="mt-1 text-[15px] text-white/70">{t.label}</p>
+            {t.note && <p className="mt-1 text-sm text-white/50">{t.note}</p>}
           </div>
         ))}
       </div>
-
-      <section className="mb-8 rounded-2xl border border-line bg-panel/80 p-5 backdrop-blur sm:p-6">
-        <h2 className="mb-5 font-display text-sm font-extrabold uppercase tracking-wider text-accent2">
-          Visitors per day (last 14 days)
-        </h2>
-        <div className="flex h-44 items-end gap-1.5 sm:gap-2">
-          {days.map((d) => {
-            const n = perDay.get(d) ?? 0;
-            return (
-              <div key={d} className="flex h-full flex-1 flex-col items-center justify-end gap-2">
-                <span className="text-xs text-white/70">{n}</span>
-                <div
-                  className="w-full rounded-t-md bg-gradient-to-t from-accent to-accent2"
-                  style={{ height: `${Math.max(3, (n / maxDay) * 100)}%`, opacity: n ? 1 : 0.25 }}
-                />
-                <span className="text-[10px] text-muted">{d.slice(8)}/{d.slice(5, 7)}</span>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section className="rounded-2xl border border-line bg-panel/80 p-5 backdrop-blur sm:p-6">
-          <h2 className="mb-5 font-display text-sm font-extrabold uppercase tracking-wider text-accent2">
-            Most opened projects
-          </h2>
-          <Bars rows={topViews} />
-        </section>
-        <section className="rounded-2xl border border-line bg-panel/80 p-5 backdrop-blur sm:p-6">
-          <h2 className="mb-5 font-display text-sm font-extrabold uppercase tracking-wider text-accent2">
-            Live demo and source code clicks
-          </h2>
-          <Bars rows={demoClicks} />
-        </section>
-        <section className="rounded-2xl border border-line bg-panel/80 p-5 backdrop-blur sm:p-6 lg:col-span-2">
-          <h2 className="mb-5 font-display text-sm font-extrabold uppercase tracking-wider text-accent2">
-            All button clicks
-          </h2>
-          <Bars rows={buttons} />
-        </section>
+      <VisitorChart data={visitors} />
+      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+        <section className={panel}><h2 className={heading}>Most opened projects</h2><Bars rows={topViews} /></section>
+        <section className={panel}><h2 className={heading}>What people click inside projects</h2><Bars rows={demoClicks} /></section>
+        <section className={`${panel} lg:col-span-2`}><h2 className={heading}>All buttons</h2><Bars rows={buttons} /></section>
       </div>
-
-      <p className="mt-8 text-sm text-muted">
-        Your own visits are counted too. To skip them, open your site once in each browser with{" "}
-        <code className="rounded bg-white/10 px-1.5 py-0.5">?notrack=1</code> at the end of the address.
-        No names, IP addresses or cookies are stored.
+      <p className="mt-8 max-w-3xl text-[15px] text-white/60">
+        To leave out your own visits, open{" "}
+        <a href="/?notrack=1" target="_blank" className="text-accent2 underline underline-offset-4">your site with this link</a>{" "}
+        once in each browser you use. No names, IP addresses or cookies are stored.
       </p>
     </AdminShell>
   );
