@@ -39,7 +39,8 @@ export default function PrivasiPage() {
       <p className={P}>
         Situs ini menghitung kunjungan lewat Vercel Web Analytics: halaman yang dibuka, tombol yang
         diklik, asal tautan, negara, dan jenis perangkat. Datanya tidak dihubungkan ke akun
-        peringkatmu.
+        peringkatmu. Untuk mencegah kunjungan palsu, alamat internetmu diubah menjadi kode acak yang
+        dihapus sesudah hari berganti. Alamat aslinya tidak disimpan di statistik itu.
       </p>
 
       <h2 className={H}>Menghapus data</h2>

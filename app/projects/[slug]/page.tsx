@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ExternalLink } from "lucide-react";
@@ -5,8 +6,29 @@ import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import { GithubIcon } from "@/components/Icons";
 import { getProjectBySlug } from "@/lib/projects";
+import { previewImage } from "@/lib/site";
 
 export const revalidate = 60;
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const project = await getProjectBySlug((await params).slug);
+  if (!project) return {};
+  const title = `${project.title} | Filemon Matthew`;
+  const url = `/projects/${project.slug}`;
+  return {
+    title,
+    description: project.tagline,
+    alternates: { canonical: url },
+    openGraph: {
+      type: "article",
+      siteName: "Filemon Matthew",
+      title,
+      description: project.tagline,
+      url,
+      ...(project.image_url ? { images: [{ url: previewImage(project.image_url), alt: project.title }] } : {}),
+    },
+  };
+}
 
 export default async function ProjectPage({
   params,

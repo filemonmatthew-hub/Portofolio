@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { createClient } from "@/lib/supabase-browser";
 
-// Counts visits and clicks without cookies, names, IPs or any personal data.
+// Counts visits and clicks without cookies or names. The database only keeps a salted one-day hash of the IP to cap spam.
 // - one "visit" per browser per day
 // - one "project_view" each time a project page opens
 // - one "click" for every element that carries data-track="label" (and optional data-slug)

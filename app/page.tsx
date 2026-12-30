@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { ArrowDown, Brain, Cpu, Gamepad2, HeartHandshake } from "lucide-react";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
@@ -10,6 +11,7 @@ import { getPublishedProjects } from "@/lib/projects";
 import { PROFILE } from "@/lib/types";
 
 export const revalidate = 60;
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const SKILLS = [
   "Python", "Google Colab", "PyTorch", "Arduino", "Figma",
